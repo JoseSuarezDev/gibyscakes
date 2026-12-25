@@ -69,6 +69,7 @@ const scene3D = new DessertCupScene(canvas, {
   precisionSection: document.getElementById('precision'),
   precision: document.getElementById('precision-3d-anchor'),
   builder: document.getElementById('builder-3d-anchor'),
+  modal: document.getElementById('modal-3d-anchor'),
 });
 
 // Sync Scroll Precision Story Beats + Craft Scale HUD
@@ -509,9 +510,7 @@ function renderCatalog() {
 
     const previewBtn = e.target.closest('[data-preview-3d]');
     if (previewBtn) {
-      selectPreset(previewBtn.dataset.preview3d, true);
-      scrollToBuilder3D();
-      showToast('Postre cargado en el Taller 3D');
+      openDessertPreview3D(previewBtn.dataset.preview3d);
       return;
     }
 
@@ -551,9 +550,7 @@ function renderRealFeedGallery() {
   grid.addEventListener('click', (e) => {
     const btn3d = e.target.closest('[data-feed-3d]');
     if (btn3d) {
-      selectPreset(btn3d.dataset.feed3d, true);
-      scrollToBuilder3D();
-      showToast('Sabor real cargado en el Taller 3D');
+      openDessertPreview3D(btn3d.dataset.feed3d);
       return;
     }
 
@@ -598,6 +595,110 @@ function renderBrandBlocks() {
       </article>
     `
   ).join('');
+}
+
+// ==================== MOBILE 3D QUICK-VIEW MODAL ====================
+const modal3dBackdrop = document.getElementById('modal-3d-backdrop');
+const modal3dDialog = document.getElementById('modal-3d-dialog');
+let modalExploded = false;
+
+function syncModal3DUI() {
+  const preset = CUCHARABLES_PRESETS.find((p) => p.id === appState.activePresetId);
+  const cupCfg = CUP_STYLES[appState.cup];
+  document.getElementById('modal-3d-tag').textContent = preset ? `${preset.tag} • ${cupCfg.shortLabel}` : 'Cucharable 3D';
+  document.getElementById('modal-3d-title').textContent = getCurrentCreationTitle();
+  document.getElementById('modal-3d-weight').textContent = `${computeFormulaGrams()} g`;
+  document.getElementById('modal-3d-desc').textContent = preset
+    ? preset.description
+    : 'Fórmula artesanal pesada al gramo con mantequilla 100% real.';
+
+  const cupSwitch = document.getElementById('modal-cup-switch');
+  cupSwitch.innerHTML = Object.values(CUP_STYLES)
+    .map(
+      (c) => `
+        <button type="button" class="modal-cup-btn ${c.id === appState.cup ? 'is-active' : ''}" data-modal-cup="${c.id}">
+          ${c.id}
+        </button>
+      `
+    )
+    .join('');
+}
+
+function openModal3D(presetId) {
+  selectPreset(presetId, true);
+  modalExploded = false;
+  const expBtn = document.getElementById('modal-explode-btn');
+  expBtn.setAttribute('aria-pressed', 'false');
+  document.getElementById('modal-explode-label').textContent = 'Separar capas';
+
+  syncModal3DUI();
+  modal3dBackdrop.hidden = false;
+  modal3dDialog.hidden = false;
+  document.body.classList.add('has-3d-modal');
+  scene3D.setModalOpen(true);
+}
+
+function closeModal3D() {
+  if (modal3dDialog.hidden) return;
+  modal3dBackdrop.hidden = true;
+  modal3dDialog.hidden = true;
+  document.body.classList.remove('has-3d-modal');
+  scene3D.setModalOpen(false);
+}
+
+function openDessertPreview3D(presetId) {
+  if (window.matchMedia('(max-width: 1040px)').matches) {
+    openModal3D(presetId);
+  } else {
+    selectPreset(presetId, true);
+    scrollToBuilder3D();
+    showToast('Postre cargado en el Taller 3D');
+  }
+}
+
+function bindModal3DEvents() {
+  document.getElementById('close-modal-3d').addEventListener('click', closeModal3D);
+  modal3dBackdrop.addEventListener('click', closeModal3D);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal3dDialog.hidden) {
+      closeModal3D();
+    }
+  });
+
+  document.getElementById('modal-explode-btn').addEventListener('click', () => {
+    modalExploded = !modalExploded;
+    scene3D.setModalExplode(modalExploded);
+    const expBtn = document.getElementById('modal-explode-btn');
+    expBtn.setAttribute('aria-pressed', String(modalExploded));
+    document.getElementById('modal-explode-label').textContent = modalExploded ? 'Armar postre' : 'Separar capas';
+  });
+
+  document.getElementById('modal-cup-switch').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-modal-cup]');
+    if (!btn) return;
+    appState.cup = btn.dataset.modalCup;
+    syncUIWithState(true);
+    syncModal3DUI();
+  });
+
+  document.getElementById('modal-add-order').addEventListener('click', () => {
+    const cupCfg = CUP_STYLES[appState.cup];
+    const title = getCurrentCreationTitle();
+    addItemToOrder({
+      id: `modal-${appState.activePresetId}-${appState.cup}`,
+      name: `Cucharable ${title}`,
+      detail: `Cucharable • ${cupCfg.label} (${computeFormulaGrams()} g)`,
+    });
+    closeModal3D();
+  });
+
+  document.getElementById('modal-whatsapp-btn').addEventListener('click', () => {
+    const cupCfg = CUP_STYLES[appState.cup];
+    const title = getCurrentCreationTitle();
+    const msg = `¡Hola Giby's Cakes! Me gustaría pedir el Cucharable *${title}* en presentación *${cupCfg.label}* (${computeFormulaGrams()} g). ¿Cuál es su disponibilidad en Caracas?`;
+    window.open(`${BRAND.whatsappBaseUrl}${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+  });
 }
 
 // ==================== ORDER DRAWER (B2C & B2B) ====================
@@ -778,4 +879,5 @@ renderCatalog();
 renderRealFeedGallery();
 renderBrandBlocks();
 bindGlobalInteractions();
+bindModal3DEvents();
 syncUIWithState(false);

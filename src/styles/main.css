@@ -90,6 +90,14 @@ button {
   transition: opacity 0.25s ease;
 }
 
+body.has-3d-modal {
+  overflow: hidden;
+}
+
+body.has-3d-modal #scene-canvas {
+  z-index: 92;
+}
+
 /* ==================== HEADER ==================== */
 .site-header {
   position: fixed;
@@ -2077,6 +2085,155 @@ h3 {
   gap: 0.6rem;
 }
 
+/* ==================== MOBILE 3D QUICK-VIEW MODAL ==================== */
+.modal-3d-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 24, 13, 0.56);
+  backdrop-filter: blur(6px);
+  z-index: 82;
+}
+
+.modal-3d-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  background: var(--crema);
+  border: 1.5px solid var(--lino);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.15rem 1.25rem;
+  box-shadow: 0 26px 60px rgba(43, 24, 13, 0.32);
+  z-index: 86;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  animation: modalPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-3d-dialog[hidden],
+.modal-3d-backdrop[hidden] {
+  display: none;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.modal-3d-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.modal-3d-header .section-kicker {
+  margin-bottom: 0.15rem;
+  font-size: 0.7rem;
+}
+
+.modal-3d-header h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.modal-3d-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.modal-3d-stage {
+  position: relative;
+  height: clamp(245px, 38dvh, 330px);
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 48%, #fdf9f2, var(--almendra));
+  border: 1px solid var(--lino);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.modal-3d-stage:active {
+  cursor: grabbing;
+}
+
+.modal-3d-hint {
+  position: absolute;
+  bottom: 0.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.28rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: rgba(251, 246, 238, 0.9);
+  border: 1px solid rgba(210, 185, 155, 0.85);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--caramelo);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.modal-3d-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.modal-cup-switch {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.modal-cup-btn {
+  padding: 0.42rem 0.68rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--lino);
+  background: var(--almendra);
+  color: var(--chocolate);
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: all 0.18s ease;
+}
+
+.modal-cup-btn.is-active {
+  background: var(--chocolate);
+  border-color: var(--chocolate);
+  color: var(--crema);
+}
+
+.modal-3d-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--chocolate-muted);
+  line-height: 1.45;
+}
+
+.modal-3d-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.modal-3d-footer .btn {
+  padding: 0.72rem 0.9rem;
+  font-size: 0.84rem;
+}
+
 /* Floating Back-to-Top Button */
 .back-to-top {
   position: fixed;
@@ -2127,7 +2284,7 @@ h3 {
   font-size: 0.88rem;
   font-weight: 600;
   box-shadow: 0 14px 30px rgba(43, 24, 13, 0.25);
-  z-index: 100;
+  z-index: 110;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

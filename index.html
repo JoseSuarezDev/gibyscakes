@@ -638,6 +638,50 @@
       </div>
     </aside>
 
+    <!-- ==================== MOBILE 3D QUICK-VIEW MODAL ==================== -->
+    <div class="modal-3d-backdrop" id="modal-3d-backdrop" hidden></div>
+    <div
+      class="modal-3d-dialog"
+      id="modal-3d-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-3d-title"
+      hidden
+    >
+      <div class="modal-3d-header">
+        <div>
+          <span class="section-kicker" id="modal-3d-tag">Cucharable 3D</span>
+          <h3 id="modal-3d-title">Matilda</h3>
+        </div>
+        <div class="modal-3d-head-right">
+          <span class="stage-weight-tag" id="modal-3d-weight">250 g</span>
+          <button type="button" class="drawer-close" id="close-modal-3d" aria-label="Cerrar vista 3D">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-3d-stage" id="modal-3d-anchor" aria-label="Vista previa 3D interactiva">
+        <div class="stage-halo"></div>
+        <div class="modal-3d-hint">↻ Arrastra para girar 360°</div>
+      </div>
+
+      <div class="modal-3d-controls">
+        <button type="button" class="stage-ctrl-btn" id="modal-explode-btn" aria-pressed="false">
+          <span>✦</span>
+          <span id="modal-explode-label">Separar capas</span>
+        </button>
+        <div class="modal-cup-switch" id="modal-cup-switch" aria-label="Cambiar envase PET">
+          <!-- Populated by main.js -->
+        </div>
+      </div>
+
+      <p class="modal-3d-desc" id="modal-3d-desc"></p>
+
+      <div class="modal-3d-footer">
+        <button type="button" class="btn btn-primary" id="modal-add-order">+ Agregar al pedido</button>
+        <button type="button" class="btn btn-outline" id="modal-whatsapp-btn">Pedir por WhatsApp</button>
+      </div>
+    </div>
+
     <!-- Floating Back-to-Top Button -->
     <button
       type="button"

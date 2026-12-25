@@ -197,6 +197,9 @@ export class DessertCupScene {
     this.currentScale = 1;
     this.currentExplode = 0;
     this.currentOpacity = 1;
+    this.isModalOpen = false;
+    this.modalExplode = false;
+    this.snapNextFrame = false;
     this.onScrollBeatChange = null;
     this.lastBeatIndex = -1;
 
@@ -919,6 +922,24 @@ export class DessertCupScene {
     this.state.manualExplode = Boolean(flag);
   }
 
+  setModalOpen(open) {
+    this.isModalOpen = Boolean(open);
+    if (this.isModalOpen) {
+      this.modalExplode = false;
+      this.targetUserRotY = 0;
+      this.userRotY = 0;
+      this.targetUserRotX = 0;
+      this.userRotX = 0;
+      this.snapNextFrame = true;
+      this.layerBounce.lid = 0.35;
+      this.layerBounce.toppings = 0.25;
+    }
+  }
+
+  setModalExplode(flag) {
+    this.modalExplode = Boolean(flag);
+  }
+
   domRectToWorld(rect) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -945,6 +966,23 @@ export class DessertCupScene {
   }
 
   updateScrollChoreography() {
+    // When the mobile 3D quick-view modal is open, anchor the cup squarely inside #modal-3d-anchor
+    if (this.isModalOpen && this.anchors.modal) {
+      const modalRect = this.anchors.modal.getBoundingClientRect();
+      if (modalRect.width > 10 && modalRect.height > 10) {
+        const modalTarget = this.domRectToWorld(modalRect);
+        return {
+          x: modalTarget.x,
+          y: modalTarget.y,
+          scale: modalTarget.scale,
+          explode: this.modalExplode ? 0.92 : 0,
+          rotY: 0,
+          tiltX: this.modalExplode ? 0.2 : 0.14,
+          opacity: 1,
+        };
+      }
+    }
+
     const vh = window.innerHeight;
     const heroRect = this.anchors.hero?.getBoundingClientRect();
     const precisionSection = this.anchors.precisionSection;
@@ -1011,7 +1049,12 @@ export class DessertCupScene {
   bindEvents() {
     window.addEventListener('resize', this.handleResize);
 
-    const interactiveEls = [this.anchors.hero, this.anchors.precision, this.anchors.builder].filter(Boolean);
+    const interactiveEls = [
+      this.anchors.hero,
+      this.anchors.precision,
+      this.anchors.builder,
+      this.anchors.modal,
+    ].filter(Boolean);
     const onPointerDown = (e) => {
       this.isDragging = true;
       this.lastPointerX = e.clientX;
@@ -1057,12 +1100,20 @@ export class DessertCupScene {
 
     const target = this.updateScrollChoreography();
 
-    const smooth = 1 - Math.exp(-8.5 * dt);
-    this.currentPos.x = lerp(this.currentPos.x, target.x, smooth);
-    this.currentPos.y = lerp(this.currentPos.y, target.y, smooth);
-    this.currentScale = lerp(this.currentScale, target.scale, smooth);
-    this.currentExplode = lerp(this.currentExplode, target.explode, smooth);
-    this.currentOpacity = lerp(this.currentOpacity, target.opacity, smooth);
+    if (this.snapNextFrame) {
+      this.currentPos.set(target.x, target.y, 0);
+      this.currentScale = target.scale;
+      this.currentExplode = target.explode;
+      this.currentOpacity = target.opacity;
+      this.snapNextFrame = false;
+    } else {
+      const smooth = 1 - Math.exp(-8.5 * dt);
+      this.currentPos.x = lerp(this.currentPos.x, target.x, smooth);
+      this.currentPos.y = lerp(this.currentPos.y, target.y, smooth);
+      this.currentScale = lerp(this.currentScale, target.scale, smooth);
+      this.currentExplode = lerp(this.currentExplode, target.explode, smooth);
+      this.currentOpacity = lerp(this.currentOpacity, target.opacity, smooth);
+    }
 
     this.canvas.style.opacity = this.currentOpacity.toFixed(3);
     if (this.currentOpacity < 0.01) {
