@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giby's Cakes — Repostería Artesanal Formulada al Gramo | Caracas</title>
+    <meta
+      name="description"
+      content="Repostería artesanal formulada al gramo con mantequilla 100% real en Caracas. Postres en vaso cucharables, marquesas, galletas estilo New York y pedidos B2B."
+    />
+    <meta name="theme-color" content="#FBF6EE" />
+
+    <!-- Favicon: Silueta simplificada de la cabeza de la ardilla repostera con gorro de chef -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FBF6EE' stroke='%234A2B16' stroke-width='4'/%3E%3Cpath d='M22 25c-4-2-4-9 2-10 2-4 14-4 16 0 6 1 6 8 2 10z' fill='%234A2B16'/%3E%3Cpath d='M23 27h18l2 9c2 2 3 5 1 8-2 3-7 5-12 5s-10-2-12-5c-2-3-1-6 1-8z' fill='%239B6A43'/%3E%3Ccircle cx='35' cy='36' r='2.5' fill='%23FBF6EE'/%3E%3C/svg%3E"
+    />
+
+    <!-- Typography: Warm Artisanal Editorial Serif + Clean Humanist Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Fixed Full-Viewport Three.js Canvas synced to DOM Anchors -->
+    <canvas id="scene-canvas" aria-hidden="true"></canvas>
+
+    <!-- Header Web (Horizontal: Isotipo a la izquierda, tipografía de marca a la derecha) -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href="#inicio" class="brand-lockup" aria-label="Giby's Cakes Inicio">
+          <span class="brand-seal">
+            <img src="/images/logo.jpeg" alt="Isotipo ardilla repostera Giby's Cakes" />
+          </span>
+          <span class="brand-wordmark">
+            <span class="wordmark-main">Giby's</span>
+            <span class="wordmark-sub">CAKES</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a href="#precision">Al Gramo 3D</a>
+          <a href="#taller">Arma el Tuyo</a>
+          <a href="#catalogo">Catálogo</a>
+          <a href="#galeria">Fotos Reales</a>
+          <a href="#historia">Historia</a>
+          <a href="#aliados">Pedidos &amp; B2B</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="order-pill-btn" id="open-order-drawer" aria-label="Ver pedido">
+            <span>Mi Pedido</span>
+            <span class="order-badge" id="order-count">0</span>
+          </button>
+          <a href="#contacto" class="btn btn-primary btn-sm">Pedir ahora</a>
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            id="mobile-menu-toggle"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer Menu -->
+      <div class="mobile-nav" id="mobile-nav">
+        <a href="#precision">Precisión al Gramo 3D</a>
+        <a href="#taller">Arma tu Cucharable</a>
+        <a href="#catalogo">Catálogo Oficial</a>
+        <a href="#galeria">Fotos Reales @gibyscakes</a>
+        <a href="#historia">Nuestra Historia</a>
+        <a href="#aliados">Guía de Pedidos y B2B</a>
+        <a href="#contacto" class="btn btn-primary">Hacer mi pedido</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- ==================== HERO SECTION ==================== -->
+      <section class="hero" id="inicio">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow-pill">
+              <span class="eyebrow-dot"></span>
+              <span>Caracas, Venezuela • Mantequilla 100% real</span>
+            </div>
+
+            <h1 class="hero-title">
+              Repostería artesanal <em>formulada al gramo</em>, hecha con mantequilla 100% real.
+            </h1>
+
+            <p class="hero-subtitle">
+              Postres en vaso, marquesas, galletas y bocados elaborados con precisión, frescura y presentación boutique en Caracas.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#taller" class="btn btn-primary btn-lg">
+                <span>Armar mi Cucharable 3D</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </a>
+              <a href="#catalogo" class="btn btn-outline btn-lg">Ver Catálogo Oficial</a>
+            </div>
+
+            <div class="hero-trust-strip">
+              <div class="trust-item">
+                <strong>100% Real</strong>
+                <span>Mantequilla genuina sin atajos</span>
+              </div>
+              <div class="trust-divider"></div>
+              <div class="trust-item">
+                <strong>Al Gramo</strong>
+                <span>Textura y sabor constantes</span>
+              </div>
+              <div class="trust-divider"></div>
+              <div class="trust-item">
+                <strong>B2C &amp; B2B</strong>
+                <span>Al detal y aliados comerciales</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive 3D Hero Anchor Stage -->
+          <div class="hero-stage-wrap">
+            <div class="stage-card hero-stage" id="hero-3d-anchor" role="region" aria-label="Modelo 3D interactivo de postre cucharable">
+              <div class="stage-halo"></div>
+
+              <div class="stage-top-meta">
+                <span class="stage-pill" id="hero-flavor-pill">Choco-pistacho • PET 12 oz Domo</span>
+                <span class="stage-weight-tag" id="hero-weight-pill">250 g</span>
+              </div>
+
+              <div class="stage-hint">
+                <span class="hint-icon">↻</span>
+                <span>Arrastra para girar 360° • Haz scroll para ver cada capa</span>
+              </div>
+            </div>
+
+            <!-- Instant Flavor Switcher right below the Hero 3D Cup -->
+            <div class="hero-quick-flavors" id="hero-quick-flavors" aria-label="Cambiar sabor en 3D">
+              <!-- Populated by main.js -->
+            </div>
+          </div>
+        </div>
+
+        <a href="#precision" class="scroll-cue" aria-label="Desliza para descubrir cómo armamos cada postre">
+          <span>Desliza para desarmar las capas al gramo</span>
+          <span class="scroll-line"></span>
+        </a>
+      </section>
+
+      <!-- ==================== SCROLL-DRIVEN 3D PRECISION STORY ==================== -->
+      <section class="precision-section" id="precision">
+        <div class="container precision-layout">
+          <!-- Sticky Left Column: 3D Exploding Dessert Stage -->
+          <div class="precision-sticky-col">
+            <div class="precision-stage-frame" id="precision-3d-anchor">
+              <div class="stage-halo stage-halo-warm"></div>
+
+              <!-- Craft Digital Scale Readout -->
+              <div class="gram-scale-hud">
+                <div class="scale-label">Balanza de Precisión</div>
+                <div class="scale-value">
+                  <span id="precision-gram-counter">250</span>
+                  <small>g exactos</small>
+                </div>
+                <div class="scale-bar-track">
+                  <div class="scale-bar-fill" id="precision-scale-bar"></div>
+                </div>
+              </div>
+
+              <!-- Dynamic Layer Callout Indicator -->
+              <div class="layer-callout" id="precision-callout">
+                <span class="callout-dot"></span>
+                <div>
+                  <strong id="callout-title">Ensamble Boutique</strong>
+                  <span id="callout-sub">Capas equilibradas en vaso cristalino PET</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scrolling Right Column: 4 Precision Story Beats -->
+          <div class="precision-beats">
+            <div class="section-intro-beat">
+              <span class="section-kicker">Precisión Artesanal</span>
+              <h2>El cariño también se demuestra en la técnica exacta.</h2>
+              <p>
+                A medida que bajas, nuestro cucharable se separa capa por capa para mostrarte cómo formulamos cada receta en nuestra cocina de Caracas.
+              </p>
+            </div>
+
+            <article class="beat-card is-active" data-beat="0">
+              <div class="beat-header">
+                <span class="beat-num">01</span>
+                <span class="beat-grams">48 g</span>
+              </div>
+              <h3>Base crocante o bizcocho húmedo</h3>
+              <p>
+                Horneamos nuestras planchas y bases con mantequilla 100% real para lograr una miga tierna y estable que absorbe el sabor sin perder estructura.
+              </p>
+            </article>
+
+            <article class="beat-card" data-beat="1">
+              <div class="beat-header">
+                <span class="beat-num">02</span>
+                <span class="beat-grams">148 g</span>
+              </div>
+              <h3>Doble capa de cremas artesanales</h3>
+              <p>
+                Manga tras manga dosificada al gramo: crema de pistacho tostado, trufa sedosa de chocolate, lemon curd cítrico o crema Oreo con trozos reales.
+              </p>
+            </article>
+
+            <article class="beat-card" data-beat="2">
+              <div class="beat-header">
+                <span class="beat-num">03</span>
+                <span class="beat-grams">34 g</span>
+              </div>
+              <h3>Ganache brillante &amp; toppings frescos</h3>
+              <p>
+                Coronamos cada vaso con ganache amargo, frutos secos tostados, láminas de durazno o merengue ligero para un contraste inolvidable en la primera cucharada.
+              </p>
+            </article>
+
+            <article class="beat-card" data-beat="3">
+              <div class="beat-header">
+                <span class="beat-num">04</span>
+                <span class="beat-grams">9 / 10 / 12 oz</span>
+              </div>
+              <h3>Empaque limpio, práctico y estético</h3>
+              <p>
+                Sellamos la frescura en vasos PET cristalinos de 9 oz, 10 oz tapa diamante y 12 oz domo con el sello de nuestra ardilla repostera. Listos para disfrutar o exhibir en vitrina.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== INTERACTIVE 3D STUDIO: ARMA TU CUCHARABLE ==================== -->
+      <section class="builder-section" id="taller">
+        <div class="container">
+          <div class="section-header centered">
+            <span class="section-kicker">Experiencia Interactiva Three.js</span>
+            <h2>Arma o explora tu Cucharable en 3D</h2>
+            <p>
+              Elige cualquiera de nuestros 7 sabores oficiales o entra en modo personalizado para combinar envase, bizcocho, crema y topping en tiempo real.
+            </p>
+          </div>
+
+          <div class="builder-grid">
+            <!-- Left: Interactive 3D Pedestal Stage -->
+            <div class="builder-stage-column">
+              <div class="builder-stage-box" id="builder-3d-anchor">
+                <div class="stage-halo"></div>
+
+                <div class="builder-stage-top">
+                  <div>
+                    <span class="builder-live-tag" id="builder-mode-badge">Sabor Oficial</span>
+                    <h3 class="builder-live-name" id="builder-live-name">Choco-pistacho</h3>
+                  </div>
+                  <div class="builder-gram-chip">
+                    <strong id="builder-total-grams">250 g</strong>
+                    <span>Fórmula al gramo</span>
+                  </div>
+                </div>
+
+                <div class="builder-stage-controls">
+                  <button type="button" class="stage-ctrl-btn" id="toggle-explode-btn" aria-pressed="false">
+                    <span>✦</span>
+                    <span id="explode-btn-label">Separar capas</span>
+                  </button>
+                  <button type="button" class="stage-ctrl-btn" id="randomize-cup-btn">
+                    <span>↻</span>
+                    <span>Sorpréndeme</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Boutique Configurator Panel -->
+            <div class="builder-panel">
+              <div class="builder-tabs" role="tablist">
+                <button type="button" class="builder-tab is-active" data-builder-tab="presets" role="tab" aria-selected="true">
+                  7 Sabores Oficiales
+                </button>
+                <button type="button" class="builder-tab" data-builder-tab="custom" role="tab" aria-selected="false">
+                  Personalizar al Gramo
+                </button>
+              </div>
+
+              <!-- Tab 1: 7 Official Presets -->
+              <div class="builder-tab-pane is-active" id="pane-presets">
+                <div class="preset-grid" id="preset-grid">
+                  <!-- Rendered by main.js -->
+                </div>
+              </div>
+
+              <!-- Tab 2: Custom Layer-by-Layer Builder -->
+              <div class="builder-tab-pane" id="pane-custom">
+                <div class="custom-group">
+                  <div class="custom-group-head">
+                    <label>1. Empaque PET</label>
+                    <span id="selected-cup-label">12 oz Domo</span>
+                  </div>
+                  <div class="option-pills" id="cup-options"></div>
+                </div>
+
+                <div class="custom-group">
+                  <div class="custom-group-head">
+                    <label>2. Base / Bizcocho</label>
+                    <span id="selected-base-label">Bizcocho de Chocolate</span>
+                  </div>
+                  <div class="option-swatches" id="base-options"></div>
+                </div>
+
+                <div class="custom-group">
+                  <div class="custom-group-head">
+                    <label>3. Crema Artesanal</label>
+                    <span id="selected-cream-label">Crema de Pistacho Tostado</span>
+                  </div>
+                  <div class="option-swatches" id="cream-options"></div>
+                </div>
+
+                <div class="custom-group">
+                  <div class="custom-group-head">
+                    <label>4. Ganache &amp; Topping</label>
+                    <span id="selected-topping-label">Ganache Amargo &amp; Pistachos</span>
+                  </div>
+                  <div class="option-swatches" id="topping-options"></div>
+                </div>
+              </div>
+
+              <!-- Formula Craft Summary & CTA -->
+              <div class="builder-receipt">
+                <div class="receipt-summary" id="builder-formula-summary">
+                  <!-- Updated live by main.js -->
+                </div>
+                <div class="receipt-actions">
+                  <button type="button" class="btn btn-primary" id="add-3d-to-order">
+                    Agregar al pedido
+                  </button>
+                  <button type="button" class="btn btn-outline" id="whatsapp-3d-btn">
+                    Pedir por WhatsApp
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== OFFICIAL PRODUCT CATALOG ==================== -->
+      <section class="catalog-section" id="catalogo">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">Catálogo Oficial</span>
+              <h2>Hechos con autenticidad, técnica y presentación boutique.</h2>
+            </div>
+            <p class="section-lead">
+              Explora nuestras cuatro líneas artesanales elaboradas bajo pedido en Caracas, con opciones al detal y formatos para comercios.
+            </p>
+          </div>
+
+          <div class="catalog-tabs" id="catalog-tabs" role="tablist">
+            <!-- Populated by main.js -->
+          </div>
+
+          <div class="catalog-showcase" id="catalog-showcase">
+            <!-- Populated by main.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== REAL INSTAGRAM FEED GALLERY ==================== -->
+      <section class="gallery-section" id="galeria">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">Desde nuestra cocina • @gibyscakes</span>
+              <h2>Así llegan nuestros postres a tus manos.</h2>
+            </div>
+            <a
+              href="https://www.instagram.com/gibyscakes/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline"
+            >
+              Ver feed completo en Instagram ↗
+            </a>
+          </div>
+
+          <div class="real-feed-grid" id="real-feed-grid">
+            <!-- Populated by main.js from real Instagram feed tiles -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BRAND STORY, MISSION, VISION & VALUES ==================== -->
+      <section class="story-section" id="historia">
+        <div class="container">
+          <div class="story-hero-grid">
+            <div class="story-emblem-card">
+              <div class="story-board-photo">
+                <img src="/images/ig-lema-madera.jpg" alt="Horneamos tus antojos, celebramos tus momentos — Giby's Cakes" />
+              </div>
+              <div class="emblem-caption">
+                <span class="section-kicker">Nuestro Lema &amp; Sello</span>
+                <p class="story-motto">“Horneamos tus antojos, celebramos tus momentos.”</p>
+                <p>
+                  La ardilla repostera con gorro de chef y batidor de globo simboliza la dedicación, el ingenio y el cariño con el que preparamos cada bocado.
+                </p>
+              </div>
+            </div>
+
+            <div class="story-narrative">
+              <span class="section-kicker">Nuestra Historia • Caracas, Septiembre 2025</span>
+              <h2>Devolverle a la repostería su esencia más honesta, cuidada y memorable.</h2>
+              <p>
+                Giby’s Cakes nació en septiembre de 2025 en Caracas, fundada por <strong>Edlena Gibelli Urbina Diaz (Giby)</strong>. Esta casa pastelera surge de la pasión por el oficio artesanal y el rigor técnico: aquí cada receta se formula y se pesa al gramo, utilizando <strong>mantequilla 100% real</strong> e ingredientes seleccionados para garantizar un sabor profundo, una textura impecable y una calidad constante en cada pedido.
+              </p>
+              <p>
+                Más que postres, creamos pequeños momentos de disfrute que combinan la calidez casera con una presentación limpia de pastelería boutique.
+              </p>
+
+              <div class="mission-vision-grid">
+                <div class="mv-card">
+                  <h4>Misión</h4>
+                  <p>
+                    Elaborar postres y productos de repostería artesanal en Caracas con estándares precisos de formulación, ingredientes genuinos y una presentación impecable, brindando una experiencia dulce, cercana y confiable tanto para clientes finales como para aliados comerciales.
+                  </p>
+                </div>
+                <div class="mv-card">
+                  <h4>Visión</h4>
+                  <p>
+                    Consolidarnos como una marca de repostería artesanal de referencia en Caracas, reconocida por la excelencia constante de nuestras recetas, nuestra identidad visual cercana y la capacidad de crecer junto a comercios y clientes que valoran lo hecho con autenticidad y detalle.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Official Values -->
+          <div class="values-block">
+            <div class="values-header">
+              <span class="section-kicker">Valores de Marca</span>
+              <h3>Cuatro compromisos en cada lote horneado</h3>
+            </div>
+            <div class="values-grid" id="values-grid">
+              <!-- Populated by main.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DIFFERENTIALS, ORDER GUIDE & B2B ALLIES ==================== -->
+      <section class="allies-section" id="aliados">
+        <div class="container">
+          <div class="order-guide-block">
+            <div class="section-header">
+              <div>
+                <span class="section-kicker">Guía para tus Pedidos</span>
+                <h2>¿Cómo y cuándo pedir en Giby's Cakes?</h2>
+              </div>
+              <p class="section-lead">
+                Trabajamos con frescura diaria en cucharables y tiempos de antelación exactos para garantizar horneado recién hecho.
+              </p>
+            </div>
+            <div class="order-guide-grid" id="order-guide-grid">
+              <!-- Populated by main.js -->
+            </div>
+          </div>
+
+          <div class="differentials-grid" id="differentials-grid">
+            <!-- Populated by main.js -->
+          </div>
+
+          <div class="b2b-banner">
+            <div class="b2b-content">
+              <span class="section-kicker kicker-light">Alianzas Comerciales (B2B)</span>
+              <h2>¿Tienes una cafetería, bodegón o comercio en Caracas?</h2>
+              <p>
+                Impulsamos alianzas al mayor con calidad estandarizada lote tras lote. Contamos con empaques funcionales listos para exhibición (vasos PET de 9 oz, 10 oz tapa diamante, 12 oz domo y bandejas craft con hilo de yute), sets de alfajores de maicena y capas horneadas listas para ensamble boutique.
+              </p>
+              <ul class="b2b-highlights">
+                <li>Calidad constante garantizada por formulación pesada al gramo</li>
+                <li>Empaques limpios que preservan la frescura en vitrina</li>
+                <li>Atención directa, cercana y entregas programadas</li>
+              </ul>
+              <div class="b2b-actions">
+                <button type="button" class="btn btn-cream btn-lg" id="b2b-inquiry-btn">
+                  Solicitar lista para aliados B2B
+                </button>
+                <a
+                  href="https://www.instagram.com/gibyscakes/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-outline-light btn-lg"
+                >
+                  Ver vitrina en @gibyscakes
+                </a>
+              </div>
+            </div>
+            <div class="b2b-visual">
+              <img src="/images/galletas.jpg" alt="Presentación boutique en bandeja craft con hilo de yute" />
+              <div class="b2b-visual-badge">
+                <strong>Bandejas Craft &amp; Hilo de Yute</strong>
+                <span>Listos para vitrina y delivery</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FINAL CTA & CONTACT ==================== -->
+      <section class="cta-section" id="contacto">
+        <div class="container">
+          <div class="cta-box">
+            <span class="section-kicker">Caracas, Venezuela • @gibyscakes</span>
+            <h2>¿Antojo de algo hecho con cuidado real o buscas postres artesanales para tu negocio?</h2>
+            <p>Escríbenos y hagamos tu pedido a la medida.</p>
+
+            <div class="cta-channels">
+              <button type="button" class="btn btn-primary btn-lg" id="open-order-from-cta">
+                Armar mensaje de pedido
+              </button>
+              <a
+                href="https://www.instagram.com/gibyscakes/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline btn-lg"
+              >
+                Instagram @gibyscakes
+              </a>
+              <a
+                href="https://www.tiktok.com/@gibyscakes"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline btn-lg"
+              >
+                TikTok @gibyscakes
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <div class="brand-lockup">
+            <span class="brand-seal">
+              <img src="/images/logo.jpeg" alt="Giby's Cakes" />
+            </span>
+            <span class="brand-wordmark">
+              <span class="wordmark-main">Giby's</span>
+              <span class="wordmark-sub">CAKES</span>
+            </span>
+          </div>
+          <p>
+            Repostería artesanal formulada al gramo con mantequilla 100% real. Sede de producción en Caracas, Venezuela.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <div>
+            <h4>Explorar</h4>
+            <a href="#precision">Precisión al gramo</a>
+            <a href="#taller">Taller 3D</a>
+            <a href="#catalogo">Catálogo oficial</a>
+            <a href="#historia">Nuestra historia</a>
+          </div>
+          <div>
+            <h4>Canales Oficiales</h4>
+            <a href="https://www.instagram.com/gibyscakes/" target="_blank" rel="noopener noreferrer">Instagram @gibyscakes</a>
+            <a href="https://www.tiktok.com/@gibyscakes" target="_blank" rel="noopener noreferrer">TikTok @gibyscakes</a>
+            <a href="#aliados">Pedidos al mayor (B2B)</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <span>© <span id="year"></span> Giby's Cakes • Fundada en septiembre de 2025 por Edlena Gibelli Urbina Diaz</span>
+        <span>Hecho con precisión artesanal en Caracas</span>
+      </div>
+    </footer>
+
+    <!-- ==================== ORDER DRAWER (B2C / B2B MESSAGE BUILDER) ==================== -->
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="order-drawer" id="order-drawer" aria-label="Tu pedido a la medida" aria-hidden="true">
+      <div class="drawer-header">
+        <div>
+          <span class="section-kicker">Pedido a la Medida</span>
+          <h3>Tu selección Giby's Cakes</h3>
+        </div>
+        <button type="button" class="drawer-close" id="close-order-drawer" aria-label="Cerrar panel">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="order-type-switch">
+          <button type="button" class="type-pill is-active" data-order-type="B2C">Antojo personal (Detal)</button>
+          <button type="button" class="type-pill" data-order-type="B2B">Aliado comercial (Mayor)</button>
+        </div>
+
+        <div class="drawer-items" id="drawer-items">
+          <!-- Populated by main.js -->
+        </div>
+
+        <div class="drawer-note-field">
+          <label for="order-notes">Notas para Giby (fecha, zona en Caracas, dedicatoria o formato):</label>
+          <textarea
+            id="order-notes"
+            rows="3"
+            placeholder="Ej: Para el sábado en la tarde, zona Chacao. Me encantaría en presentación 12 oz domo..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-primary btn-block" id="send-whatsapp-order">
+          Enviar pedido por WhatsApp
+        </button>
+        <div class="drawer-secondary-row">
+          <button type="button" class="btn btn-outline btn-sm" id="copy-order-btn">Copiar mensaje para Instagram DM</button>
+          <button type="button" class="btn-text" id="clear-order-btn">Vaciar</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Floating Back-to-Top Button -->
+    <button
+      type="button"
+      class="back-to-top"
+      id="back-to-top"
+      aria-label="Volver al inicio"
+      title="Volver al inicio"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5" />
+        <path d="M5 12l7-7 7 7" />
+      </svg>
+    </button>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
