@@ -1,5 +1,6 @@
 import './styles/main.css';
 import {
+  ALFAJOR_PRESETS,
   BASES,
   BRAND,
   CATALOG_CATEGORIES,
@@ -7,6 +8,9 @@ import {
   CUCHARABLES_PRESETS,
   CUP_STYLES,
   DIFFERENTIALS,
+  GALLETA_PRESETS,
+  HERO_SHOWCASE_LINES,
+  MARQUESA_PRESETS,
   ORDER_GUIDE,
   REAL_FEED_GALLERY,
   TOPPINGS,
@@ -16,33 +20,111 @@ import { DessertCupScene } from './three/DessertCupScene.js';
 
 // ==================== APPLICATION STATE ====================
 const appState = {
-  mode: 'preset', // 'preset' | 'custom'
+  productType: 'galleta', // Start balanced on Galleta NY; users can switch across all 4 lines right in Hero!
+  cucharableMode: 'preset', // 'preset' | 'custom'
   activePresetId: 'matilda',
   cup: '10oz',
   base: 'chocolate-matilda',
   cream: 'trufa-sedosa',
   topping: 'trufa-cacao',
+  galletaId: 'ny-clasica',
+  alfajorId: 'alfajor-clasico',
+  marquesaId: 'chocoavellana',
   exploded: false,
-  activeCatalogId: 'cucharables',
+  activeCatalogId: 'galletas', // Catalog opens directly on Galletas y Alfajores, with all 4 lines visible!
   orderType: 'B2C',
   orderItems: [],
 };
 
 // ==================== HELPERS ====================
-function computeFormulaGrams() {
-  const baseG = BASES[appState.base].grams * 2; // 2 sponge/base layers
-  const creamG = CREAMS[appState.cream].grams * 2; // 2 piped cream layers
+function computeCucharableGrams() {
+  const baseG = BASES[appState.base].grams * 2;
+  const creamG = CREAMS[appState.cream].grams * 2;
   const topG = TOPPINGS[appState.topping].grams;
   const cupScale = appState.cup === '9oz' ? 0.78 : appState.cup === '10oz' ? 0.9 : 1.0;
   return Math.round((baseG + creamG + topG) * cupScale);
 }
 
-function getCurrentCreationTitle() {
-  if (appState.mode === 'preset') {
-    const p = CUCHARABLES_PRESETS.find((x) => x.id === appState.activePresetId);
-    return p ? p.name : 'Cucharable Personalizado';
+function getActiveProductMeta() {
+  if (appState.productType === 'galleta') {
+    const p = GALLETA_PRESETS.find((g) => g.id === appState.galletaId) || GALLETA_PRESETS[0];
+    return {
+      lineLabel: 'Galletas & Bocados',
+      title: p.name,
+      tag: p.tag,
+      grams: p.grams,
+      description: p.description,
+      packaging: p.packaging,
+      detail: `${p.packaging} (${p.grams} g)`,
+      summaryHtml: `
+        <span><strong>Línea:</strong> Galletas &amp; Bocados</span>
+        <span><strong>Presentación:</strong> ${p.packaging}</span>
+        <span><strong>Fórmula:</strong> Mantequilla 100% real (${p.grams} g)</span>
+      `,
+    };
   }
-  return 'Cucharable Personalizado';
+
+  if (appState.productType === 'alfajor') {
+    const p = ALFAJOR_PRESETS.find((a) => a.id === appState.alfajorId) || ALFAJOR_PRESETS[0];
+    return {
+      lineLabel: 'Alfajores de Maicena',
+      title: p.name,
+      tag: p.tag,
+      grams: p.grams,
+      description: p.description,
+      packaging: p.packaging,
+      detail: `${p.packaging} (${p.grams} g c/u)`,
+      summaryHtml: `
+        <span><strong>Línea:</strong> Alfajores de Maicena</span>
+        <span><strong>Empaque:</strong> ${p.packaging}</span>
+        <span><strong>Peso unitario:</strong> ${p.grams} g al gramo</span>
+      `,
+    };
+  }
+
+  if (appState.productType === 'marquesa') {
+    const p = MARQUESA_PRESETS.find((m) => m.id === appState.marquesaId) || MARQUESA_PRESETS[0];
+    return {
+      lineLabel: 'Marquesas Artesanales',
+      title: p.name,
+      tag: p.tag,
+      grams: p.grams,
+      description: p.description,
+      packaging: p.packaging,
+      detail: `${p.packaging} (${p.grams} g)`,
+      summaryHtml: `
+        <span><strong>Línea:</strong> Marquesas (4 Sabores)</span>
+        <span><strong>Formato:</strong> ${p.packaging}</span>
+        <span><strong>Porción:</strong> ${p.grams} g de capas de galleta y crema</span>
+      `,
+    };
+  }
+
+  // Cucharable
+  const cupCfg = CUP_STYLES[appState.cup];
+  const preset = CUCHARABLES_PRESETS.find((p) => p.id === appState.activePresetId);
+  const grams = computeCucharableGrams();
+  const title = appState.cucharableMode === 'preset' && preset ? preset.name : 'Cucharable Personalizado';
+  return {
+    lineLabel: appState.cucharableMode === 'preset' ? 'Cucharable Oficial' : 'Cucharable Personalizado',
+    title,
+    tag: preset ? `${preset.tag} • ${cupCfg.shortLabel}` : cupCfg.shortLabel,
+    grams,
+    description: preset
+      ? preset.description
+      : 'Fórmula personalizada capa por capa con mantequilla 100% real.',
+    packaging: cupCfg.label,
+    detail:
+      appState.cucharableMode === 'preset'
+        ? `Cucharable • ${cupCfg.label} (${grams} g)`
+        : `${cupCfg.label} • ${BASES[appState.base].name} + ${CREAMS[appState.cream].name} + ${TOPPINGS[appState.topping].name}`,
+    summaryHtml: `
+      <span><strong>Envase:</strong> ${cupCfg.label}</span>
+      <span><strong>Base:</strong> ${BASES[appState.base].name}</span>
+      <span><strong>Crema:</strong> ${CREAMS[appState.cream].name}</span>
+      <span><strong>Topping:</strong> ${TOPPINGS[appState.topping].name}</span>
+    `,
+  };
 }
 
 function scrollToBuilder3D() {
@@ -72,100 +154,112 @@ const scene3D = new DessertCupScene(canvas, {
   modal: document.getElementById('modal-3d-anchor'),
 });
 
-// Sync Scroll Precision Story Beats + Craft Scale HUD
-const BEAT_INFO = [
-  {
-    grams: 48,
-    pct: 25,
-    title: '01 · Base & Bizcocho',
-    sub: '48 g de miga húmeda o base crocante con mantequilla 100% real',
-  },
-  {
-    grams: 196,
-    pct: 64,
-    title: '02 · Cremas Artesanales',
-    sub: '148 g en doble capa mangueada al gramo',
-  },
-  {
-    grams: 230,
-    pct: 86,
-    title: '03 · Ganache & Toppings',
-    sub: '34 g de ganache brillante y acabados frescos',
-  },
-  {
-    grams: 250,
-    pct: 100,
-    title: '04 · Empaque Boutique PET',
-    sub: 'Sellado hermético 9 oz, 10 oz diamante o 12 oz domo',
-  },
-];
+// Dynamic Precision Beats matching active 3D product!
+const BEAT_COPY_BY_TYPE = {
+  galleta: [
+    { pct: 25, title: '01 · Masa Mantequilla Real', sub: 'Base dorada gruesa con bordes crujientes' },
+    { pct: 55, title: '02 · Centro Tierno Fundido', sub: 'Corazón suave de chocolate o pistacho al gramo' },
+    { pct: 85, title: '03 · Trozos Selectos & Sal', sub: 'Chunks de chocolate amargo y escamas de sal marina' },
+    { pct: 100, title: '04 · Empaque Craft & Yute', sub: 'Horneadas bajo pedido listas para disfrutar' },
+  ],
+  alfajor: [
+    { pct: 25, title: '01 · Tapa Inferior de Maicena', sub: 'Masa delicada que se deshace al paladar' },
+    { pct: 60, title: '02 · Dulce de Leche al Gramo', sub: 'Relleno generoso y sedoso en proporción exacta' },
+    { pct: 85, title: '03 · Coco Rallado Fresco', sub: 'Borde artesanal o pistacho tostado picado' },
+    { pct: 100, title: '04 · Sets Boutique & B2B', sub: 'Disponibles al detal y en sets para comercios' },
+  ],
+  marquesa: [
+    { pct: 25, title: '01 · Galleta Suave en Capas', sub: 'Base de galleta suavemente embebida' },
+    { pct: 60, title: '02 · Cremas Untuosas', sub: 'Avellanas tostadas, cacao, maní o crema cítrica' },
+    { pct: 85, title: '03 · Glaseado & Toppings', sub: 'Avellanas, fresa crocante Samba o limón natural' },
+    { pct: 100, title: '04 · Presentación Boutique', sub: 'Porción individual o formato para compartir' },
+  ],
+  cucharable: [
+    { pct: 25, title: '01 · Base & Bizcocho', sub: 'Miga húmeda o base crocante con mantequilla real' },
+    { pct: 60, title: '02 · Cremas Artesanales', sub: 'Doble capa mangueada con precisión al gramo' },
+    { pct: 85, title: '03 · Ganache & Toppings', sub: 'Chantilly, crocante, pistachos, Oreo o fruta' },
+    { pct: 100, title: '04 · Empaque PET Cristalino', sub: 'Vasos 9 oz, 10 oz tapa diamante y 12 oz domo' },
+  ],
+};
 
-scene3D.onScrollBeatChange = (beatIndex) => {
-  const cards = document.querySelectorAll('.beat-card');
-  cards.forEach((card, i) => {
+let currentBeatIndex = 0;
+function updatePrecisionHUD(beatIndex = currentBeatIndex) {
+  currentBeatIndex = beatIndex;
+  const meta = getActiveProductMeta();
+  const list = BEAT_COPY_BY_TYPE[appState.productType] || BEAT_COPY_BY_TYPE.galleta;
+  const info = list[beatIndex] || list[0];
+
+  document.querySelectorAll('.beat-card').forEach((card, i) => {
     card.classList.toggle('is-active', i === beatIndex);
   });
 
-  const info = BEAT_INFO[beatIndex] || BEAT_INFO[0];
-  document.getElementById('precision-gram-counter').textContent = info.grams;
+  const scaledGrams = Math.round((meta.grams * info.pct) / 100);
+  document.getElementById('precision-gram-counter').textContent = scaledGrams;
   document.getElementById('precision-scale-bar').style.width = `${info.pct}%`;
   document.getElementById('callout-title').textContent = info.title;
   document.getElementById('callout-sub').textContent = info.sub;
-};
+}
 
-// ==================== SYNC 3D & UI READOUTS ====================
+scene3D.onScrollBeatChange = (beatIndex) => updatePrecisionHUD(beatIndex);
+
+// ==================== SYNC 3D & UI ====================
 function syncUIWithState(animate3D = true) {
-  const cupCfg = CUP_STYLES[appState.cup];
-  const baseCfg = BASES[appState.base];
-  const creamCfg = CREAMS[appState.cream];
-  const toppingCfg = TOPPINGS[appState.topping];
-  const totalGrams = computeFormulaGrams();
-  const title = getCurrentCreationTitle();
+  const meta = getActiveProductMeta();
 
-  // Push config to Three.js scene
   scene3D.applyConfig(
     {
+      productType: appState.productType,
       cup: appState.cup,
       base: appState.base,
       cream: appState.cream,
       topping: appState.topping,
+      galletaId: appState.galletaId,
+      alfajorId: appState.alfajorId,
+      marquesaId: appState.marquesaId,
     },
     animate3D
   );
 
-  // Hero stage pills
-  document.getElementById('hero-flavor-pill').textContent = `${title} • ${cupCfg.shortLabel}`;
-  document.getElementById('hero-weight-pill').textContent = `${totalGrams} g`;
+  // Hero pills
+  document.getElementById('hero-flavor-pill').textContent = meta.title;
+  document.getElementById('hero-weight-pill').textContent = `${meta.grams} g`;
 
-  // Builder live header
-  document.getElementById('builder-mode-badge').textContent =
-    appState.mode === 'preset' ? 'Sabor Oficial Cucharable' : 'Fórmula Personalizada';
-  document.getElementById('builder-live-name').textContent = title;
-  document.getElementById('builder-total-grams').textContent = `${totalGrams} g`;
+  // Builder header
+  document.getElementById('builder-mode-badge').textContent = meta.lineLabel;
+  document.getElementById('builder-live-name').textContent = meta.title;
+  document.getElementById('builder-total-grams').textContent = `${meta.grams} g`;
+  document.getElementById('builder-formula-summary').innerHTML = meta.summaryHtml;
 
-  // Customizer active labels
-  document.getElementById('selected-cup-label').textContent = cupCfg.label;
-  document.getElementById('selected-base-label').textContent = `${baseCfg.name} (${baseCfg.grams * 2} g)`;
-  document.getElementById('selected-cream-label').textContent = `${creamCfg.name} (${creamCfg.grams * 2} g)`;
-  document.getElementById('selected-topping-label').textContent = `${toppingCfg.name} (${toppingCfg.grams} g)`;
+  // Toggle Cucharable customizer subtabs
+  const isCucharable = appState.productType === 'cucharable';
+  const subtabsEl = document.getElementById('cucharable-subtabs');
+  subtabsEl.hidden = !isCucharable;
 
-  // Formula receipt
-  document.getElementById('builder-formula-summary').innerHTML = `
-    <span><strong>Envase:</strong> ${cupCfg.label}</span>
-    <span><strong>Base:</strong> ${baseCfg.name}</span>
-    <span><strong>Crema:</strong> ${creamCfg.name}</span>
-    <span><strong>Topping:</strong> ${toppingCfg.name}</span>
-  `;
+  if (!isCucharable) {
+    document.getElementById('pane-presets').classList.add('is-active');
+    document.getElementById('pane-custom').classList.remove('is-active');
+  } else {
+    const cupCfg = CUP_STYLES[appState.cup];
+    document.getElementById('selected-cup-label').textContent = cupCfg.label;
+    document.getElementById('selected-base-label').textContent = `${BASES[appState.base].name} (${BASES[appState.base].grams * 2} g)`;
+    document.getElementById('selected-cream-label').textContent = `${CREAMS[appState.cream].name} (${CREAMS[appState.cream].grams * 2} g)`;
+    document.getElementById('selected-topping-label').textContent = `${TOPPINGS[appState.topping].name} (${TOPPINGS[appState.topping].grams} g)`;
+  }
 
-  // Active highlights
+  // Active highlights across Hero chips & Studio line tabs
   document.querySelectorAll('.quick-flavor-chip').forEach((btn) => {
-    btn.classList.toggle('is-active', appState.mode === 'preset' && btn.dataset.preset === appState.activePresetId);
+    btn.classList.toggle('is-active', btn.dataset.line === appState.productType);
+  });
+  document.querySelectorAll('.studio-line-btn').forEach((btn) => {
+    const active = btn.dataset.line === appState.productType;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
   });
 
-  document.querySelectorAll('.preset-card').forEach((btn) => {
-    btn.classList.toggle('is-active', appState.mode === 'preset' && btn.dataset.preset === appState.activePresetId);
-  });
+  renderActivePresetGrid();
+  updatePrecisionHUD(currentBeatIndex);
 
+  // Sync Cucharable customizer swatches
   document.querySelectorAll('[data-opt-cup]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.optCup === appState.cup);
   });
@@ -180,48 +274,101 @@ function syncUIWithState(animate3D = true) {
   });
 }
 
-function selectPreset(presetId, animate3D = true) {
-  const preset = CUCHARABLES_PRESETS.find((p) => p.id === presetId);
-  if (!preset) return;
-  appState.mode = 'preset';
-  appState.activePresetId = preset.id;
-  appState.cup = preset.cup;
-  appState.base = preset.base;
-  appState.cream = preset.cream;
-  appState.topping = preset.topping;
+function selectProductVariant(productType, presetId, animate3D = true) {
+  appState.productType = productType;
+
+  if (productType === 'cucharable') {
+    const preset = CUCHARABLES_PRESETS.find((p) => p.id === presetId) || CUCHARABLES_PRESETS[0];
+    appState.cucharableMode = 'preset';
+    appState.activePresetId = preset.id;
+    appState.cup = preset.cup;
+    appState.base = preset.base;
+    appState.cream = preset.cream;
+    appState.topping = preset.topping;
+  } else if (productType === 'galleta') {
+    appState.galletaId = presetId || GALLETA_PRESETS[0].id;
+  } else if (productType === 'alfajor') {
+    appState.alfajorId = presetId || ALFAJOR_PRESETS[0].id;
+  } else if (productType === 'marquesa') {
+    appState.marquesaId = presetId || MARQUESA_PRESETS[0].id;
+  }
+
   syncUIWithState(animate3D);
 }
 
-// ==================== RENDER HERO QUICK FLAVORS ====================
-function renderHeroQuickFlavors() {
-  const container = document.getElementById('hero-quick-flavors');
-  const featured = CUCHARABLES_PRESETS.slice(0, 5);
-  container.innerHTML = featured
-    .map((p) => {
-      const dotColor = CREAMS[p.cream].color;
-      return `
-        <button type="button" class="quick-flavor-chip" data-preset="${p.id}">
-          <span class="flavor-dot" style="background:${dotColor}"></span>
-          <span>${p.name}</span>
-        </button>
-      `;
-    })
+// ==================== RENDER HERO 4-LINE SWITCHER ====================
+function renderHeroShowcaseBar() {
+  const orderedLines = [
+    HERO_SHOWCASE_LINES[1], // Galletas NY
+    HERO_SHOWCASE_LINES[2], // Alfajores
+    HERO_SHOWCASE_LINES[3], // Marquesas
+    HERO_SHOWCASE_LINES[0], // Cucharables
+  ];
+
+  const heroContainer = document.getElementById('hero-quick-flavors');
+  heroContainer.innerHTML = orderedLines
+    .map(
+      (line) => `
+      <button type="button" class="quick-flavor-chip" data-line="${line.id}">
+        <span class="flavor-dot" style="background:${line.color}"></span>
+        <span>${line.label}</span>
+      </button>
+    `
+    )
     .join('');
 
-  container.addEventListener('click', (e) => {
+  heroContainer.addEventListener('click', (e) => {
     const btn = e.target.closest('.quick-flavor-chip');
     if (!btn) return;
-    selectPreset(btn.dataset.preset, true);
+    appState.productType = btn.dataset.line;
+    syncUIWithState(true);
+  });
+
+  // Also populate Studio 4-Line Bar
+  const studioBar = document.getElementById('studio-line-bar');
+  studioBar.innerHTML = orderedLines
+    .map(
+      (line) => `
+      <button type="button" class="studio-line-btn" data-line="${line.id}" role="tab" aria-selected="false">
+        <span class="flavor-dot" style="background:${line.color}"></span>
+        <span>${line.label}</span>
+      </button>
+    `
+    )
+    .join('');
+
+  studioBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('.studio-line-btn');
+    if (!btn) return;
+    appState.productType = btn.dataset.line;
+    syncUIWithState(true);
   });
 }
 
-// ==================== RENDER 3D BUILDER CONTROLS ====================
-function renderBuilderControls() {
-  // 7 Official Presets
+// ==================== RENDER DYNAMIC BUILDER PRESETS & CONTROLS ====================
+function renderActivePresetGrid() {
   const presetGrid = document.getElementById('preset-grid');
-  presetGrid.innerHTML = CUCHARABLES_PRESETS.map(
-    (p) => `
-      <button type="button" class="preset-card" data-preset="${p.id}">
+  let list = [];
+  let activeId = '';
+
+  if (appState.productType === 'galleta') {
+    list = GALLETA_PRESETS;
+    activeId = appState.galletaId;
+  } else if (appState.productType === 'alfajor') {
+    list = ALFAJOR_PRESETS;
+    activeId = appState.alfajorId;
+  } else if (appState.productType === 'marquesa') {
+    list = MARQUESA_PRESETS;
+    activeId = appState.marquesaId;
+  } else {
+    list = CUCHARABLES_PRESETS;
+    activeId = appState.cucharableMode === 'preset' ? appState.activePresetId : '';
+  }
+
+  presetGrid.innerHTML = list
+    .map(
+      (p) => `
+      <button type="button" class="preset-card ${p.id === activeId ? 'is-active' : ''}" data-preset="${p.id}">
         <div class="preset-card-top">
           <strong>${p.name}</strong>
           <span class="preset-tag" data-accent="${p.accent}">${p.tag}</span>
@@ -229,24 +376,21 @@ function renderBuilderControls() {
         <p>${p.description}</p>
       </button>
     `
-  ).join('');
+    )
+    .join('');
+}
 
-  presetGrid.addEventListener('click', (e) => {
+function renderBuilderControls() {
+  document.getElementById('preset-grid').addEventListener('click', (e) => {
     const card = e.target.closest('.preset-card');
     if (!card) return;
-    selectPreset(card.dataset.preset, true);
+    selectProductVariant(appState.productType, card.dataset.preset, true);
   });
 
-  // Cup Styles
+  // Cucharable customizer controls
   const cupContainer = document.getElementById('cup-options');
   cupContainer.innerHTML = Object.values(CUP_STYLES)
-    .map(
-      (c) => `
-        <button type="button" class="opt-pill" data-opt-cup="${c.id}">
-          ${c.label}
-        </button>
-      `
-    )
+    .map((c) => `<button type="button" class="opt-pill" data-opt-cup="${c.id}">${c.label}</button>`)
     .join('');
   cupContainer.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-opt-cup]');
@@ -255,67 +399,64 @@ function renderBuilderControls() {
     syncUIWithState(true);
   });
 
-  // Bases
   const baseContainer = document.getElementById('base-options');
   baseContainer.innerHTML = Object.values(BASES)
     .map(
       (b) => `
-        <button type="button" class="swatch-btn" data-opt-base="${b.id}">
-          <span class="swatch-dot" style="background:${b.color}"></span>
-          <span>${b.name}</span>
-        </button>
-      `
+      <button type="button" class="swatch-btn" data-opt-base="${b.id}">
+        <span class="swatch-dot" style="background:${b.color}"></span>
+        <span>${b.name}</span>
+      </button>
+    `
     )
     .join('');
   baseContainer.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-opt-base]');
     if (!btn) return;
-    appState.mode = 'custom';
+    appState.cucharableMode = 'custom';
     appState.base = btn.dataset.optBase;
     syncUIWithState(true);
   });
 
-  // Creams
   const creamContainer = document.getElementById('cream-options');
   creamContainer.innerHTML = Object.values(CREAMS)
     .map(
       (c) => `
-        <button type="button" class="swatch-btn" data-opt-cream="${c.id}">
-          <span class="swatch-dot" style="background:${c.color}"></span>
-          <span>${c.name}</span>
-        </button>
-      `
+      <button type="button" class="swatch-btn" data-opt-cream="${c.id}">
+        <span class="swatch-dot" style="background:${c.color}"></span>
+        <span>${c.name}</span>
+      </button>
+    `
     )
     .join('');
   creamContainer.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-opt-cream]');
     if (!btn) return;
-    appState.mode = 'custom';
+    appState.cucharableMode = 'custom';
     appState.cream = btn.dataset.optCream;
     syncUIWithState(true);
   });
 
-  // Toppings
   const topContainer = document.getElementById('topping-options');
   topContainer.innerHTML = Object.values(TOPPINGS)
     .map(
       (t) => `
-        <button type="button" class="swatch-btn" data-opt-topping="${t.id}">
-          <span class="swatch-dot" style="background:${t.ganacheColor}"></span>
-          <span>${t.name}</span>
-        </button>
-      `
+      <button type="button" class="swatch-btn" data-opt-topping="${t.id}">
+        <span class="swatch-dot" style="background:${t.ganacheColor}"></span>
+        <span>${t.name}</span>
+      </button>
+    `
     )
     .join('');
   topContainer.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-opt-topping]');
     if (!btn) return;
-    appState.mode = 'custom';
+    appState.cucharableMode = 'custom';
     appState.topping = btn.dataset.optTopping;
     syncUIWithState(true);
   });
 
-  // Tabs (Official Presets vs Custom)
+  // Cucharable sub-tabs
   document.querySelectorAll('.builder-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.builderTab;
@@ -329,56 +470,46 @@ function renderBuilderControls() {
     });
   });
 
-  // Explode toggle button
+  // Explode toggle
   const explodeBtn = document.getElementById('toggle-explode-btn');
   explodeBtn.addEventListener('click', () => {
     appState.exploded = !appState.exploded;
     scene3D.setManualExplode(appState.exploded);
     explodeBtn.setAttribute('aria-pressed', String(appState.exploded));
-    document.getElementById('explode-btn-label').textContent = appState.exploded
-      ? 'Armar postre'
-      : 'Separar capas';
+    document.getElementById('explode-btn-label').textContent = appState.exploded ? 'Armar postre' : 'Separar capas';
   });
 
-  // Randomize button
+  // Randomize across all 4 product lines!
   document.getElementById('randomize-cup-btn').addEventListener('click', () => {
-    const pick = (obj) => {
-      const keys = Object.keys(obj);
-      return keys[Math.floor(Math.random() * keys.length)];
-    };
-    appState.mode = 'custom';
-    appState.cup = pick(CUP_STYLES);
-    appState.base = pick(BASES);
-    appState.cream = pick(CREAMS);
-    appState.topping = pick(TOPPINGS);
-    syncUIWithState(true);
-    showToast('Nueva combinación artesanal lista en 3D');
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const types = ['galleta', 'alfajor', 'marquesa', 'cucharable'];
+    const chosenType = pick(types);
+    if (chosenType === 'galleta') {
+      selectProductVariant('galleta', pick(GALLETA_PRESETS).id, true);
+    } else if (chosenType === 'alfajor') {
+      selectProductVariant('alfajor', pick(ALFAJOR_PRESETS).id, true);
+    } else if (chosenType === 'marquesa') {
+      selectProductVariant('marquesa', pick(MARQUESA_PRESETS).id, true);
+    } else {
+      selectProductVariant('cucharable', pick(CUCHARABLES_PRESETS).id, true);
+    }
+    showToast('Antojo aleatorio listo en 3D');
   });
 
-  // Add 3D creation to Order Drawer
+  // Add active 3D item to Order Drawer
   document.getElementById('add-3d-to-order').addEventListener('click', () => {
-    const cupCfg = CUP_STYLES[appState.cup];
-    const title = getCurrentCreationTitle();
-    const detail =
-      appState.mode === 'preset'
-        ? `Cucharable • ${cupCfg.label} (${computeFormulaGrams()} g)`
-        : `${cupCfg.label} • ${BASES[appState.base].name} + ${CREAMS[appState.cream].name} + ${TOPPINGS[appState.topping].name}`;
-
+    const meta = getActiveProductMeta();
     addItemToOrder({
-      id: `3d-${appState.mode}-${appState.activePresetId}-${appState.cup}-${appState.base}-${appState.cream}-${appState.topping}`,
-      name: `Cucharable ${title}`,
-      detail,
+      id: `3d-${appState.productType}-${meta.title}-${appState.cup}`,
+      name: meta.title,
+      detail: meta.detail,
     });
   });
 
-  // Direct WhatsApp from 3D builder
+  // Direct WhatsApp from 3D studio
   document.getElementById('whatsapp-3d-btn').addEventListener('click', () => {
-    const cupCfg = CUP_STYLES[appState.cup];
-    const title = getCurrentCreationTitle();
-    const msg =
-      appState.mode === 'preset'
-        ? `¡Hola Giby's Cakes! Me gustaría pedir el Cucharable *${title}* en presentación *${cupCfg.label}* (${computeFormulaGrams()} g). ¿Cuál es su disponibilidad en Caracas?`
-        : `¡Hola Giby's Cakes! Armé mi Cucharable personalizado en la web:\n• Envase: ${cupCfg.label}\n• Base: ${BASES[appState.base].name}\n• Crema: ${CREAMS[appState.cream].name}\n• Topping: ${TOPPINGS[appState.topping].name}\n¿Podemos coordinar este pedido?`;
+    const meta = getActiveProductMeta();
+    const msg = `¡Hola Giby's Cakes! Vi en el Taller 3D *${meta.title}* (${meta.detail}) y me gustaría pedirlo. ¿Cuál es su disponibilidad en Caracas?`;
     window.open(`${BRAND.whatsappBaseUrl}${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   });
 }
@@ -473,7 +604,7 @@ function renderCatalog() {
                   </button>
                   ${
                     item.has3D
-                      ? `<button type="button" class="card-action-btn is-accent" data-preview-3d="${item.presetId}">Ver en 3D</button>`
+                      ? `<button type="button" class="card-action-btn is-accent" data-preview-3d="${item.presetId}" data-product-type="${item.productType}">Ver en 3D</button>`
                       : ''
                   }
                 </div>
@@ -510,7 +641,7 @@ function renderCatalog() {
 
     const previewBtn = e.target.closest('[data-preview-3d]');
     if (previewBtn) {
-      openDessertPreview3D(previewBtn.dataset.preview3d);
+      openDessertPreview3D(previewBtn.dataset.productType || 'cucharable', previewBtn.dataset.preview3d);
       return;
     }
 
@@ -525,7 +656,7 @@ function renderCatalog() {
   };
 }
 
-// ==================== RENDER VALUES, ORDER GUIDE & REAL FEED ====================
+// ==================== RENDER REAL FEED, VALUES & ORDER GUIDE ====================
 function renderRealFeedGallery() {
   const grid = document.getElementById('real-feed-grid');
   grid.innerHTML = REAL_FEED_GALLERY.map(
@@ -539,7 +670,7 @@ function renderRealFeedGallery() {
           <h4>${item.title}</h4>
           ${
             item.presetId
-              ? `<button type="button" class="card-action-btn is-accent" data-feed-3d="${item.presetId}">Ver 3D</button>`
+              ? `<button type="button" class="card-action-btn is-accent" data-feed-3d="${item.presetId}" data-product-type="${item.productType || 'cucharable'}">Ver 3D</button>`
               : `<button type="button" class="card-action-btn" data-feed-add="${item.id}" data-name="${item.orderName}" data-detail="${item.orderDetail}">+ Pedir</button>`
           }
         </div>
@@ -550,7 +681,7 @@ function renderRealFeedGallery() {
   grid.addEventListener('click', (e) => {
     const btn3d = e.target.closest('[data-feed-3d]');
     if (btn3d) {
-      openDessertPreview3D(btn3d.dataset.feed3d);
+      openDessertPreview3D(btn3d.dataset.productType || 'cucharable', btn3d.dataset.feed3d);
       return;
     }
 
@@ -597,35 +728,38 @@ function renderBrandBlocks() {
   ).join('');
 }
 
-// ==================== MOBILE 3D QUICK-VIEW MODAL ====================
+// ==================== MOBILE 3D QUICK-VIEW MODAL (ALL 4 PRODUCTS) ====================
 const modal3dBackdrop = document.getElementById('modal-3d-backdrop');
 const modal3dDialog = document.getElementById('modal-3d-dialog');
 let modalExploded = false;
 
 function syncModal3DUI() {
-  const preset = CUCHARABLES_PRESETS.find((p) => p.id === appState.activePresetId);
-  const cupCfg = CUP_STYLES[appState.cup];
-  document.getElementById('modal-3d-tag').textContent = preset ? `${preset.tag} • ${cupCfg.shortLabel}` : 'Cucharable 3D';
-  document.getElementById('modal-3d-title').textContent = getCurrentCreationTitle();
-  document.getElementById('modal-3d-weight').textContent = `${computeFormulaGrams()} g`;
-  document.getElementById('modal-3d-desc').textContent = preset
-    ? preset.description
-    : 'Fórmula artesanal pesada al gramo con mantequilla 100% real.';
+  const meta = getActiveProductMeta();
+  document.getElementById('modal-3d-tag').textContent = `${meta.lineLabel} • ${meta.tag}`;
+  document.getElementById('modal-3d-title').textContent = meta.title;
+  document.getElementById('modal-3d-weight').textContent = `${meta.grams} g`;
+  document.getElementById('modal-3d-desc').textContent = meta.description;
 
   const cupSwitch = document.getElementById('modal-cup-switch');
-  cupSwitch.innerHTML = Object.values(CUP_STYLES)
-    .map(
-      (c) => `
+  if (appState.productType === 'cucharable') {
+    cupSwitch.hidden = false;
+    cupSwitch.innerHTML = Object.values(CUP_STYLES)
+      .map(
+        (c) => `
         <button type="button" class="modal-cup-btn ${c.id === appState.cup ? 'is-active' : ''}" data-modal-cup="${c.id}">
           ${c.id}
         </button>
       `
-    )
-    .join('');
+      )
+      .join('');
+  } else {
+    cupSwitch.hidden = true;
+    cupSwitch.innerHTML = '';
+  }
 }
 
-function openModal3D(presetId) {
-  selectPreset(presetId, true);
+function openModal3D(productType, presetId) {
+  selectProductVariant(productType, presetId, true);
   modalExploded = false;
   const expBtn = document.getElementById('modal-explode-btn');
   expBtn.setAttribute('aria-pressed', 'false');
@@ -646,13 +780,13 @@ function closeModal3D() {
   scene3D.setModalOpen(false);
 }
 
-function openDessertPreview3D(presetId) {
+function openDessertPreview3D(productType, presetId) {
   if (window.matchMedia('(max-width: 1040px)').matches) {
-    openModal3D(presetId);
+    openModal3D(productType, presetId);
   } else {
-    selectPreset(presetId, true);
+    selectProductVariant(productType, presetId, true);
     scrollToBuilder3D();
-    showToast('Postre cargado en el Taller 3D');
+    showToast('Producto cargado en el Taller 3D');
   }
 }
 
@@ -683,20 +817,18 @@ function bindModal3DEvents() {
   });
 
   document.getElementById('modal-add-order').addEventListener('click', () => {
-    const cupCfg = CUP_STYLES[appState.cup];
-    const title = getCurrentCreationTitle();
+    const meta = getActiveProductMeta();
     addItemToOrder({
-      id: `modal-${appState.activePresetId}-${appState.cup}`,
-      name: `Cucharable ${title}`,
-      detail: `Cucharable • ${cupCfg.label} (${computeFormulaGrams()} g)`,
+      id: `modal-${appState.productType}-${meta.title}-${appState.cup}`,
+      name: meta.title,
+      detail: meta.detail,
     });
     closeModal3D();
   });
 
   document.getElementById('modal-whatsapp-btn').addEventListener('click', () => {
-    const cupCfg = CUP_STYLES[appState.cup];
-    const title = getCurrentCreationTitle();
-    const msg = `¡Hola Giby's Cakes! Me gustaría pedir el Cucharable *${title}* en presentación *${cupCfg.label}* (${computeFormulaGrams()} g). ¿Cuál es su disponibilidad en Caracas?`;
+    const meta = getActiveProductMeta();
+    const msg = `¡Hola Giby's Cakes! Vi en 3D *${meta.title}* (${meta.detail}) y me gustaría pedirlo. ¿Cuál es su disponibilidad en Caracas?`;
     window.open(`${BRAND.whatsappBaseUrl}${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   });
 }
@@ -745,7 +877,7 @@ function renderOrderDrawer() {
   if (appState.orderItems.length === 0) {
     container.innerHTML = `
       <div class="drawer-empty">
-        Aún no has agregado postres. Explora el Taller 3D o el Catálogo Oficial para armar tu pedido a la medida.
+        Aún no has agregado postres. Explora el Catálogo Oficial o el Taller 3D para armar tu pedido a la medida.
       </div>
     `;
     return;
@@ -793,7 +925,6 @@ function buildOrderMessage() {
 }
 
 function bindGlobalInteractions() {
-  // Header scroll state & Floating Back-to-Top button
   const header = document.getElementById('site-header');
   const backToTopBtn = document.getElementById('back-to-top');
   const onScrollUI = () => {
@@ -807,7 +938,6 @@ function bindGlobalInteractions() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // Mobile nav
   const menuBtn = document.getElementById('mobile-menu-toggle');
   const mobileNav = document.getElementById('mobile-nav');
   menuBtn.addEventListener('click', () => {
@@ -821,7 +951,6 @@ function bindGlobalInteractions() {
     });
   });
 
-  // Order drawer triggers
   document.getElementById('open-order-drawer').addEventListener('click', () => openDrawer());
   document.getElementById('open-order-from-cta').addEventListener('click', () => openDrawer());
   document.getElementById('b2b-inquiry-btn').addEventListener('click', () => openDrawer('B2B'));
@@ -873,7 +1002,7 @@ function bindGlobalInteractions() {
 }
 
 // ==================== BOOTSTRAP ====================
-renderHeroQuickFlavors();
+renderHeroShowcaseBar();
 renderBuilderControls();
 renderCatalog();
 renderRealFeedGallery();

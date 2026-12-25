@@ -6,7 +6,7 @@
     <title>Giby's Cakes — Repostería Artesanal Formulada al Gramo | Caracas</title>
     <meta
       name="description"
-      content="Repostería artesanal formulada al gramo con mantequilla 100% real en Caracas. Postres en vaso cucharables, marquesas, galletas estilo New York y pedidos B2B."
+      content="Repostería artesanal formulada al gramo con mantequilla 100% real en Caracas. Galletas estilo New York, alfajores de maicena, marquesas, cucharables y pedidos B2B."
     />
     <meta name="theme-color" content="#FBF6EE" />
 
@@ -17,7 +17,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FBF6EE' stroke='%234A2B16' stroke-width='4'/%3E%3Cpath d='M22 25c-4-2-4-9 2-10 2-4 14-4 16 0 6 1 6 8 2 10z' fill='%234A2B16'/%3E%3Cpath d='M23 27h18l2 9c2 2 3 5 1 8-2 3-7 5-12 5s-10-2-12-5c-2-3-1-6 1-8z' fill='%239B6A43'/%3E%3Ccircle cx='35' cy='36' r='2.5' fill='%23FBF6EE'/%3E%3C/svg%3E"
     />
 
-    <!-- Typography: Warm Artisanal Editorial Serif + Clean Humanist Sans -->
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -43,9 +43,9 @@
         </a>
 
         <nav class="main-nav" aria-label="Navegación principal">
-          <a href="#precision">Al Gramo 3D</a>
-          <a href="#taller">Arma el Tuyo</a>
           <a href="#catalogo">Catálogo</a>
+          <a href="#taller">Taller 3D</a>
+          <a href="#precision">Al Gramo</a>
           <a href="#galeria">Fotos Reales</a>
           <a href="#historia">Historia</a>
           <a href="#aliados">Pedidos &amp; B2B</a>
@@ -72,9 +72,9 @@
 
       <!-- Mobile Drawer Menu -->
       <div class="mobile-nav" id="mobile-nav">
-        <a href="#precision">Precisión al Gramo 3D</a>
-        <a href="#taller">Arma tu Cucharable</a>
         <a href="#catalogo">Catálogo Oficial</a>
+        <a href="#taller">Taller Interactivo 3D</a>
+        <a href="#precision">Precisión al Gramo</a>
         <a href="#galeria">Fotos Reales @gibyscakes</a>
         <a href="#historia">Nuestra Historia</a>
         <a href="#aliados">Guía de Pedidos y B2B</a>
@@ -83,7 +83,7 @@
     </header>
 
     <main>
-      <!-- ==================== HERO SECTION ==================== -->
+      <!-- ==================== 1. HERO SECTION (4 PRODUCT LINES IN 3D) ==================== -->
       <section class="hero" id="inicio">
         <div class="container hero-grid">
           <div class="hero-copy">
@@ -97,17 +97,17 @@
             </h1>
 
             <p class="hero-subtitle">
-              Postres en vaso, marquesas, galletas y bocados elaborados con precisión, frescura y presentación boutique en Caracas.
+              Galletas estilo New York, alfajores de maicena, marquesas y postres en vaso elaborados con precisión, frescura y presentación boutique en Caracas.
             </p>
 
             <div class="hero-cta-row">
-              <a href="#taller" class="btn btn-primary btn-lg">
-                <span>Armar mi Cucharable 3D</span>
+              <a href="#catalogo" class="btn btn-primary btn-lg">
+                <span>Explorar Catálogo Oficial</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M5 12h14M13 5l7 7-7 7" />
                 </svg>
               </a>
-              <a href="#catalogo" class="btn btn-outline btn-lg">Ver Catálogo Oficial</a>
+              <a href="#taller" class="btn btn-outline btn-lg">Ver Taller 3D</a>
             </div>
 
             <div class="hero-trust-strip">
@@ -128,132 +128,77 @@
             </div>
           </div>
 
-          <!-- Interactive 3D Hero Anchor Stage -->
+          <!-- Interactive 3D Hero Anchor Stage showcasing ALL 4 product lines -->
           <div class="hero-stage-wrap">
-            <div class="stage-card hero-stage" id="hero-3d-anchor" role="region" aria-label="Modelo 3D interactivo de postre cucharable">
+            <div
+              class="stage-card hero-stage"
+              id="hero-3d-anchor"
+              role="region"
+              aria-label="Modelo 3D interactivo de postres artesanales Giby's Cakes"
+            >
               <div class="stage-halo"></div>
 
               <div class="stage-top-meta">
-                <span class="stage-pill" id="hero-flavor-pill">Choco-pistacho • PET 12 oz Domo</span>
-                <span class="stage-weight-tag" id="hero-weight-pill">250 g</span>
+                <span class="stage-pill" id="hero-flavor-pill">Galleta NY Chocolate Chunks</span>
+                <span class="stage-weight-tag" id="hero-weight-pill">135 g</span>
               </div>
 
               <div class="stage-hint">
                 <span class="hint-icon">↻</span>
-                <span>Arrastra para girar 360° • Haz scroll para ver cada capa</span>
+                <span>Arrastra para girar 360° • Cambia de producto abajo</span>
               </div>
             </div>
 
-            <!-- Instant Flavor Switcher right below the Hero 3D Cup -->
-            <div class="hero-quick-flavors" id="hero-quick-flavors" aria-label="Cambiar sabor en 3D">
-              <!-- Populated by main.js -->
+            <!-- 4-Line Equal Product Switcher right below the Hero 3D Stage -->
+            <div class="hero-quick-flavors" id="hero-quick-flavors" aria-label="Explorar líneas de producto en 3D">
+              <!-- Populated by main.js: Galletas NY, Alfajores, Marquesas, Cucharables -->
             </div>
           </div>
         </div>
 
-        <a href="#precision" class="scroll-cue" aria-label="Desliza para descubrir cómo armamos cada postre">
-          <span>Desliza para desarmar las capas al gramo</span>
+        <a href="#catalogo" class="scroll-cue" aria-label="Desliza para explorar el catálogo oficial">
+          <span>Descubre nuestras 4 líneas artesanales</span>
           <span class="scroll-line"></span>
         </a>
       </section>
 
-      <!-- ==================== SCROLL-DRIVEN 3D PRECISION STORY ==================== -->
-      <section class="precision-section" id="precision">
-        <div class="container precision-layout">
-          <!-- Sticky Left Column: 3D Exploding Dessert Stage -->
-          <div class="precision-sticky-col">
-            <div class="precision-stage-frame" id="precision-3d-anchor">
-              <div class="stage-halo stage-halo-warm"></div>
-
-              <!-- Craft Digital Scale Readout -->
-              <div class="gram-scale-hud">
-                <div class="scale-label">Balanza de Precisión</div>
-                <div class="scale-value">
-                  <span id="precision-gram-counter">250</span>
-                  <small>g exactos</small>
-                </div>
-                <div class="scale-bar-track">
-                  <div class="scale-bar-fill" id="precision-scale-bar"></div>
-                </div>
-              </div>
-
-              <!-- Dynamic Layer Callout Indicator -->
-              <div class="layer-callout" id="precision-callout">
-                <span class="callout-dot"></span>
-                <div>
-                  <strong id="callout-title">Ensamble Boutique</strong>
-                  <span id="callout-sub">Capas equilibradas en vaso cristalino PET</span>
-                </div>
-              </div>
+      <!-- ==================== 2. OFFICIAL PRODUCT CATALOG (IMMEDIATELY AFTER HERO!) ==================== -->
+      <section class="catalog-section" id="catalogo">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">Catálogo Oficial</span>
+              <h2>Galletas, alfajores, marquesas, cucharables y tortas.</h2>
             </div>
+            <p class="section-lead">
+              Explora nuestras cuatro líneas artesanales elaboradas bajo pedido en Caracas, con vista 3D interactiva y opciones al detal o al mayor.
+            </p>
           </div>
 
-          <!-- Scrolling Right Column: 4 Precision Story Beats -->
-          <div class="precision-beats">
-            <div class="section-intro-beat">
-              <span class="section-kicker">Precisión Artesanal</span>
-              <h2>El cariño también se demuestra en la técnica exacta.</h2>
-              <p>
-                A medida que bajas, nuestro cucharable se separa capa por capa para mostrarte cómo formulamos cada receta en nuestra cocina de Caracas.
-              </p>
-            </div>
+          <div class="catalog-tabs" id="catalog-tabs" role="tablist">
+            <!-- Populated by main.js (4 equal lines in 2x2 sticky grid on mobile) -->
+          </div>
 
-            <article class="beat-card is-active" data-beat="0">
-              <div class="beat-header">
-                <span class="beat-num">01</span>
-                <span class="beat-grams">48 g</span>
-              </div>
-              <h3>Base crocante o bizcocho húmedo</h3>
-              <p>
-                Horneamos nuestras planchas y bases con mantequilla 100% real para lograr una miga tierna y estable que absorbe el sabor sin perder estructura.
-              </p>
-            </article>
-
-            <article class="beat-card" data-beat="1">
-              <div class="beat-header">
-                <span class="beat-num">02</span>
-                <span class="beat-grams">148 g</span>
-              </div>
-              <h3>Doble capa de cremas artesanales</h3>
-              <p>
-                Manga tras manga dosificada al gramo: crema de pistacho tostado, trufa sedosa de chocolate, lemon curd cítrico o crema Oreo con trozos reales.
-              </p>
-            </article>
-
-            <article class="beat-card" data-beat="2">
-              <div class="beat-header">
-                <span class="beat-num">03</span>
-                <span class="beat-grams">34 g</span>
-              </div>
-              <h3>Ganache brillante &amp; toppings frescos</h3>
-              <p>
-                Coronamos cada vaso con ganache amargo, frutos secos tostados, láminas de durazno o merengue ligero para un contraste inolvidable en la primera cucharada.
-              </p>
-            </article>
-
-            <article class="beat-card" data-beat="3">
-              <div class="beat-header">
-                <span class="beat-num">04</span>
-                <span class="beat-grams">9 / 10 / 12 oz</span>
-              </div>
-              <h3>Empaque limpio, práctico y estético</h3>
-              <p>
-                Sellamos la frescura en vasos PET cristalinos de 9 oz, 10 oz tapa diamante y 12 oz domo con el sello de nuestra ardilla repostera. Listos para disfrutar o exhibir en vitrina.
-              </p>
-            </article>
+          <div class="catalog-showcase" id="catalog-showcase">
+            <!-- Populated by main.js -->
           </div>
         </div>
       </section>
 
-      <!-- ==================== INTERACTIVE 3D STUDIO: ARMA TU CUCHARABLE ==================== -->
+      <!-- ==================== 3. INTERACTIVE 3D STUDIO (ALL 4 PRODUCT LINES) ==================== -->
       <section class="builder-section" id="taller">
         <div class="container">
           <div class="section-header centered">
-            <span class="section-kicker">Experiencia Interactiva Three.js</span>
-            <h2>Arma o explora tu Cucharable en 3D</h2>
+            <span class="section-kicker">Taller Interactivo Three.js</span>
+            <h2>Explora y arma tu antojo en 3D</h2>
             <p>
-              Elige cualquiera de nuestros 7 sabores oficiales o entra en modo personalizado para combinar envase, bizcocho, crema y topping en tiempo real.
+              Cambia libremente entre nuestras Galletas NY, Alfajores de Maicena, Marquesas y Cucharables en vaso, separa sus capas y agrégalos directo a tu pedido.
             </p>
+          </div>
+
+          <!-- 4 Product Line Selector Bar -->
+          <div class="studio-line-bar" id="studio-line-bar" role="tablist" aria-label="Seleccionar tipo de postre 3D">
+            <!-- Populated by main.js -->
           </div>
 
           <div class="builder-grid">
@@ -264,11 +209,11 @@
 
                 <div class="builder-stage-top">
                   <div>
-                    <span class="builder-live-tag" id="builder-mode-badge">Sabor Oficial</span>
-                    <h3 class="builder-live-name" id="builder-live-name">Choco-pistacho</h3>
+                    <span class="builder-live-tag" id="builder-mode-badge">Horneado Artesanal</span>
+                    <h3 class="builder-live-name" id="builder-live-name">Galleta NY Chocolate Chunks</h3>
                   </div>
                   <div class="builder-gram-chip">
-                    <strong id="builder-total-grams">250 g</strong>
+                    <strong id="builder-total-grams">135 g</strong>
                     <span>Fórmula al gramo</span>
                   </div>
                 </div>
@@ -286,9 +231,10 @@
               </div>
             </div>
 
-            <!-- Right: Boutique Configurator Panel -->
+            <!-- Right: Dynamic Studio Panel -->
             <div class="builder-panel">
-              <div class="builder-tabs" role="tablist">
+              <!-- Cucharable sub-tabs (shown only when Cucharable line is active) -->
+              <div class="builder-tabs" id="cucharable-subtabs" role="tablist" hidden>
                 <button type="button" class="builder-tab is-active" data-builder-tab="presets" role="tab" aria-selected="true">
                   7 Sabores Oficiales
                 </button>
@@ -297,19 +243,19 @@
                 </button>
               </div>
 
-              <!-- Tab 1: 7 Official Presets -->
+              <!-- Pane: Active Product Variants Grid -->
               <div class="builder-tab-pane is-active" id="pane-presets">
                 <div class="preset-grid" id="preset-grid">
-                  <!-- Rendered by main.js -->
+                  <!-- Rendered dynamically for Galletas, Alfajores, Marquesas, or Cucharables -->
                 </div>
               </div>
 
-              <!-- Tab 2: Custom Layer-by-Layer Builder -->
+              <!-- Pane: Custom Layer-by-Layer Cucharable Builder -->
               <div class="builder-tab-pane" id="pane-custom">
                 <div class="custom-group">
                   <div class="custom-group-head">
                     <label>1. Empaque PET</label>
-                    <span id="selected-cup-label">12 oz Domo</span>
+                    <span id="selected-cup-label">10 oz Tapa Diamante</span>
                   </div>
                   <div class="option-pills" id="cup-options"></div>
                 </div>
@@ -325,7 +271,7 @@
                 <div class="custom-group">
                   <div class="custom-group-head">
                     <label>3. Crema Artesanal</label>
-                    <span id="selected-cream-label">Crema de Pistacho Tostado</span>
+                    <span id="selected-cream-label">Trufa Sedosa de Cacao</span>
                   </div>
                   <div class="option-swatches" id="cream-options"></div>
                 </div>
@@ -333,7 +279,7 @@
                 <div class="custom-group">
                   <div class="custom-group-head">
                     <label>4. Ganache &amp; Topping</label>
-                    <span id="selected-topping-label">Ganache Amargo &amp; Pistachos</span>
+                    <span id="selected-topping-label">Chantilly, Ganache &amp; ChocoCrunch</span>
                   </div>
                   <div class="option-swatches" id="topping-options"></div>
                 </div>
@@ -358,30 +304,91 @@
         </div>
       </section>
 
-      <!-- ==================== OFFICIAL PRODUCT CATALOG ==================== -->
-      <section class="catalog-section" id="catalogo">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <span class="section-kicker">Catálogo Oficial</span>
-              <h2>Hechos con autenticidad, técnica y presentación boutique.</h2>
+      <!-- ==================== 4. SCROLL-DRIVEN 3D PRECISION STORY (WORKS FOR ALL 4 PRODUCTS) ==================== -->
+      <section class="precision-section" id="precision">
+        <div class="container precision-layout">
+          <div class="precision-sticky-col">
+            <div class="precision-stage-frame" id="precision-3d-anchor">
+              <div class="stage-halo stage-halo-warm"></div>
+
+              <div class="gram-scale-hud">
+                <div class="scale-label">Balanza de Precisión</div>
+                <div class="scale-value">
+                  <span id="precision-gram-counter">135</span>
+                  <small>g exactos</small>
+                </div>
+                <div class="scale-bar-track">
+                  <div class="scale-bar-fill" id="precision-scale-bar"></div>
+                </div>
+              </div>
+
+              <div class="layer-callout" id="precision-callout">
+                <span class="callout-dot"></span>
+                <div>
+                  <strong id="callout-title">Precisión Artesanal</strong>
+                  <span id="callout-sub">Cada capa y masa pesada al gramo con mantequilla real</span>
+                </div>
+              </div>
             </div>
-            <p class="section-lead">
-              Explora nuestras cuatro líneas artesanales elaboradas bajo pedido en Caracas, con opciones al detal y formatos para comercios.
-            </p>
           </div>
 
-          <div class="catalog-tabs" id="catalog-tabs" role="tablist">
-            <!-- Populated by main.js -->
-          </div>
+          <div class="precision-beats">
+            <div class="section-intro-beat">
+              <span class="section-kicker">Precisión Artesanal</span>
+              <h2>El cariño también se demuestra en la técnica exacta.</h2>
+              <p>
+                Sea una galleta estilo New York, un alfajor de maicena, una marquesa o un cucharable: cada receta se pesa al gramo para que cada mordida tenga el mismo equilibrio.
+              </p>
+            </div>
 
-          <div class="catalog-showcase" id="catalog-showcase">
-            <!-- Populated by main.js -->
+            <article class="beat-card is-active" data-beat="0">
+              <div class="beat-header">
+                <span class="beat-num">01</span>
+                <span class="beat-grams">100% Real</span>
+              </div>
+              <h3>Masas y bases con mantequilla genuina</h3>
+              <p>
+                Tapas suaves de maicena, masas doradas de galleta NY y bizcochos húmedos horneados con mantequilla 100% real, sin margarinas ni atajos.
+              </p>
+            </article>
+
+            <article class="beat-card" data-beat="1">
+              <div class="beat-header">
+                <span class="beat-num">02</span>
+                <span class="beat-grams">Al Gramo</span>
+              </div>
+              <h3>Rellenos generosos y cremas sedosas</h3>
+              <p>
+                Dulce de leche cremoso en nuestros alfajores, centros tiernos en galletas, cremas untuosas de marquesas y doble capa artesanal en cucharables.
+              </p>
+            </article>
+
+            <article class="beat-card" data-beat="2">
+              <div class="beat-header">
+                <span class="beat-num">03</span>
+                <span class="beat-grams">Artesanal</span>
+              </div>
+              <h3>Acabados y contrastes que conquistan</h3>
+              <p>
+                Coco rallado fresco, trozos de chocolate amargo, avellanas tostadas, pistachos y salsas artesanales para dippear que coronan cada bocado.
+              </p>
+            </article>
+
+            <article class="beat-card" data-beat="3">
+              <div class="beat-header">
+                <span class="beat-num">04</span>
+                <span class="beat-grams">Boutique</span>
+              </div>
+              <h3>Empaques limpios, prácticos y estéticos</h3>
+              <p>
+                Bandejas craft atadas con hilo de yute, sets para aliados comerciales y vasos PET cristalinos de 9 oz, 10 oz tapa diamante y 12 oz domo.
+              </p>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- ==================== REAL INSTAGRAM FEED GALLERY ==================== -->
+      <!-- ==================== 5. REAL INSTAGRAM FEED GALLERY ==================== -->
       <section class="gallery-section" id="galeria">
         <div class="container">
           <div class="section-header">
@@ -405,7 +412,7 @@
         </div>
       </section>
 
-      <!-- ==================== BRAND STORY, MISSION, VISION & VALUES ==================== -->
+      <!-- ==================== 6. BRAND STORY, MISSION, VISION & VALUES ==================== -->
       <section class="story-section" id="historia">
         <div class="container">
           <div class="story-hero-grid">
@@ -449,20 +456,17 @@
             </div>
           </div>
 
-          <!-- 4 Official Values -->
           <div class="values-block">
             <div class="values-header">
               <span class="section-kicker">Valores de Marca</span>
               <h3>Cuatro compromisos en cada lote horneado</h3>
             </div>
-            <div class="values-grid" id="values-grid">
-              <!-- Populated by main.js -->
-            </div>
+            <div class="values-grid" id="values-grid"></div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== DIFFERENTIALS, ORDER GUIDE & B2B ALLIES ==================== -->
+      <!-- ==================== 7. ORDER GUIDE, DIFFERENTIALS & B2B ALLIES ==================== -->
       <section class="allies-section" id="aliados">
         <div class="container">
           <div class="order-guide-block">
@@ -472,28 +476,24 @@
                 <h2>¿Cómo y cuándo pedir en Giby's Cakes?</h2>
               </div>
               <p class="section-lead">
-                Trabajamos con frescura diaria en cucharables y tiempos de antelación exactos para garantizar horneado recién hecho.
+                Trabajamos con frescura diaria en cucharables y tiempos de antelación exactos para garantizar horneado recién hecho en galletas, alfajores, ponqués y tortas.
               </p>
             </div>
-            <div class="order-guide-grid" id="order-guide-grid">
-              <!-- Populated by main.js -->
-            </div>
+            <div class="order-guide-grid" id="order-guide-grid"></div>
           </div>
 
-          <div class="differentials-grid" id="differentials-grid">
-            <!-- Populated by main.js -->
-          </div>
+          <div class="differentials-grid" id="differentials-grid"></div>
 
           <div class="b2b-banner">
             <div class="b2b-content">
               <span class="section-kicker kicker-light">Alianzas Comerciales (B2B)</span>
               <h2>¿Tienes una cafetería, bodegón o comercio en Caracas?</h2>
               <p>
-                Impulsamos alianzas al mayor con calidad estandarizada lote tras lote. Contamos con empaques funcionales listos para exhibición (vasos PET de 9 oz, 10 oz tapa diamante, 12 oz domo y bandejas craft con hilo de yute), sets de alfajores de maicena y capas horneadas listas para ensamble boutique.
+                Impulsamos alianzas al mayor con calidad estandarizada lote tras lote. Contamos con empaques funcionales listos para exhibición (bandejas craft con hilo de yute, vasos PET de 9 oz, 10 oz tapa diamante y 12 oz domo), sets de alfajores de maicena, galletas y capas horneadas listas para ensamble boutique.
               </p>
               <ul class="b2b-highlights">
                 <li>Calidad constante garantizada por formulación pesada al gramo</li>
-                <li>Empaques limpios que preservan la frescura en vitrina</li>
+                <li>Sets de alfajores de maicena, galletas NY, marquesas y cucharables</li>
                 <li>Atención directa, cercana y entregas programadas</li>
               </ul>
               <div class="b2b-actions">
@@ -511,17 +511,17 @@
               </div>
             </div>
             <div class="b2b-visual">
-              <img src="/images/galletas.jpg" alt="Presentación boutique en bandeja craft con hilo de yute" />
+              <img src="/images/galletas.jpg" alt="Galletas estilo New York, mini cookie bites y alfajores de maicena en bandeja craft" />
               <div class="b2b-visual-badge">
                 <strong>Bandejas Craft &amp; Hilo de Yute</strong>
-                <span>Listos para vitrina y delivery</span>
+                <span>Galletas, alfajores y postres listos para vitrina</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== FINAL CTA & CONTACT ==================== -->
+      <!-- ==================== 8. FINAL CTA & CONTACT ==================== -->
       <section class="cta-section" id="contacto">
         <div class="container">
           <div class="cta-box">
@@ -576,9 +576,9 @@
         <div class="footer-links">
           <div>
             <h4>Explorar</h4>
-            <a href="#precision">Precisión al gramo</a>
-            <a href="#taller">Taller 3D</a>
             <a href="#catalogo">Catálogo oficial</a>
+            <a href="#taller">Taller 3D</a>
+            <a href="#precision">Precisión al gramo</a>
             <a href="#historia">Nuestra historia</a>
           </div>
           <div>
@@ -596,7 +596,7 @@
       </div>
     </footer>
 
-    <!-- ==================== ORDER DRAWER (B2C / B2B MESSAGE BUILDER) ==================== -->
+    <!-- ==================== ORDER DRAWER (B2C & B2B) ==================== -->
     <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
     <aside class="order-drawer" id="order-drawer" aria-label="Tu pedido a la medida" aria-hidden="true">
       <div class="drawer-header">
@@ -613,16 +613,14 @@
           <button type="button" class="type-pill" data-order-type="B2B">Aliado comercial (Mayor)</button>
         </div>
 
-        <div class="drawer-items" id="drawer-items">
-          <!-- Populated by main.js -->
-        </div>
+        <div class="drawer-items" id="drawer-items"></div>
 
         <div class="drawer-note-field">
           <label for="order-notes">Notas para Giby (fecha, zona en Caracas, dedicatoria o formato):</label>
           <textarea
             id="order-notes"
             rows="3"
-            placeholder="Ej: Para el sábado en la tarde, zona Chacao. Me encantaría en presentación 12 oz domo..."
+            placeholder="Ej: Para el sábado en la tarde, zona Chacao. Galletas NY, alfajores y cucharables..."
           ></textarea>
         </div>
       </div>
@@ -638,7 +636,7 @@
       </div>
     </aside>
 
-    <!-- ==================== MOBILE 3D QUICK-VIEW MODAL ==================== -->
+    <!-- ==================== MOBILE 3D QUICK-VIEW MODAL (ALL 4 PRODUCT LINES) ==================== -->
     <div class="modal-3d-backdrop" id="modal-3d-backdrop" hidden></div>
     <div
       class="modal-3d-dialog"
@@ -650,11 +648,11 @@
     >
       <div class="modal-3d-header">
         <div>
-          <span class="section-kicker" id="modal-3d-tag">Cucharable 3D</span>
-          <h3 id="modal-3d-title">Matilda</h3>
+          <span class="section-kicker" id="modal-3d-tag">Vista Interactiva 3D</span>
+          <h3 id="modal-3d-title">Galleta NY Chocolate Chunks</h3>
         </div>
         <div class="modal-3d-head-right">
-          <span class="stage-weight-tag" id="modal-3d-weight">250 g</span>
+          <span class="stage-weight-tag" id="modal-3d-weight">135 g</span>
           <button type="button" class="drawer-close" id="close-modal-3d" aria-label="Cerrar vista 3D">✕</button>
         </div>
       </div>
@@ -669,9 +667,7 @@
           <span>✦</span>
           <span id="modal-explode-label">Separar capas</span>
         </button>
-        <div class="modal-cup-switch" id="modal-cup-switch" aria-label="Cambiar envase PET">
-          <!-- Populated by main.js -->
-        </div>
+        <div class="modal-cup-switch" id="modal-cup-switch" aria-label="Cambiar envase PET"></div>
       </div>
 
       <p class="modal-3d-desc" id="modal-3d-desc"></p>
