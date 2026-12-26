@@ -144,31 +144,209 @@ function createSoftSwirlGeometry() {
 }
 
 /**
- * Creates a thick organically bumpy bakery dome geometry for New York style cookies.
+ * Evaluates deterministic organic bakery mound noise for realistic NY cookies.
  */
-function createOrganicCookieDomeGeometry(radius = 1.05, height = 0.52, isTop = true) {
-  const geo = new THREE.SphereGeometry(radius, 42, 24, 0, Math.PI * 2, isTop ? 0 : Math.PI * 0.5, Math.PI * 0.5);
-  geo.scale(1, height / radius, 1);
+function evalCookieCrag(x, z, radius) {
+  const rNorm = Math.min(1.2, Math.sqrt(x * x + z * z) / radius);
+  const a = Math.atan2(z, x);
+  const lowFreq =
+    0.055 * Math.sin(a * 3 + 0.7) * rNorm +
+    0.042 * Math.cos(a * 5 - 1.1) * rNorm +
+    0.028 * Math.sin(x * 3.8 + z * 3.2);
+  const midCrag =
+    0.045 * Math.sin(x * 6.4 - z * 5.2 + 0.4) * Math.cos(z * 5.8 + x * 2.1) +
+    0.032 * Math.cos(x * 9.5 + z * 8.4);
+  const fineCrevice = 0.016 * Math.sin(x * 15.2 + z * 13.7) * Math.cos(x * 11.4 - z * 14.1);
+  return { radial: lowFreq, height: midCrag + fineCrevice };
+}
+
+/**
+ * Computes exact surface height on the thick New York cookie dome at (x, z)
+ * so chocolate chunks, chips, hazelnuts, and Oreo wedges nestle realistically INTO the dough.
+ */
+function sampleNYCookieTopY(x, z, radius = 1.06, domeHeight = 0.78, baseY = -0.32) {
+  const r = Math.sqrt(x * x + z * z);
+  const u = clamp(r / radius, 0, 1);
+  // Thick plump NYC bakery profile: steep rounded shoulder + lofty domed crown
+  const profile = Math.pow(Math.max(0, 1 - Math.pow(u, 2.35)), 0.58);
+  const crag = evalCookieCrag(x, z, radius);
+  return baseY + 0.14 + domeHeight * profile + crag.height * (0.4 + 0.6 * profile);
+}
+
+/**
+ * Builds a single thick, chubby, craggy New York Style cookie mesh with baked vertex shading
+ * (flat toasted bottom, rounded caramelized edge, high rustic cracked crown — zero equator seam!).
+ */
+function createNYCookieBodyGeometry({
+  radius = 1.06,
+  domeHeight = 0.78,
+  baseY = -0.32,
+} = {}) {
+  const geo = new THREE.SphereGeometry(1, 64, 40);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+
+  // Neutral white-relative shading multipliers (multiplied cleanly with dough albedo map without darkening it!)
+  const whiteCol = new THREE.Color('#FFFFFF');
+  const toastTint = new THREE.Color('#C4A586');
+  const creviceTint = new THREE.Color('#A8876A');
+  const tmpCol = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    const ux = pos.getX(i);
+    const uy = pos.getY(i);
+    const uz = pos.getZ(i);
+
+    const horizR = Math.sqrt(ux * ux + uz * uz);
+    const crag = evalCookieCrag(ux * radius, uz * radius, radius);
+    const rScale = radius * (1 + crag.radial * 0.9);
+    const x = ux * rScale;
+    const z = uz * rScale;
+
+    let y;
+    if (uy >= 0) {
+      // Upper thick craggy bakery dome
+      const domeCurve = Math.pow(uy, 0.74);
+      const ridgeBoost = crag.height * (0.42 + 0.72 * domeCurve);
+      y = baseY + 0.14 + domeHeight * domeCurve + ridgeBoost;
+      // Subtle ambient-occlusion darkening in crevices & toasted outer rim
+      const edgeToast = Math.pow(horizR, 2.4) * 0.55;
+      const creviceAO = clamp(-crag.height * 5.2, 0, 0.5);
+      tmpCol.copy(whiteCol).lerp(toastTint, edgeToast).lerp(creviceTint, creviceAO);
+    } else {
+      // Flat, gently rounded golden-brown baked bottom resting cleanly on the tray
+      const bottomDepth = Math.pow(-uy, 0.55) * 0.14;
+      y = baseY + 0.14 - bottomDepth;
+      tmpCol.copy(whiteCol).lerp(toastTint, 0.58 + horizR * 0.18);
+    }
+
+    pos.setXYZ(i, x, y, z);
+    colors[i * 3] = tmpCol.r;
+    colors[i * 3 + 1] = tmpCol.g;
+    colors[i * 3 + 2] = tmpCol.b;
+  }
+
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Smooth softly-melted bakery chocolate chunk (NO jagged spiky low-poly facets).
+ */
+function createMeltedChunkGeometry(scale = 1) {
+  const geo = new THREE.SphereGeometry(0.115 * scale, 16, 12);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    // Soft organic pillowed chocolate block
+    const sx = x * 1.18 + Math.sign(x) * Math.pow(Math.abs(x), 2) * 0.6;
+    const sy = y * 0.68;
+    const sz = z * 0.94;
+    const n = 1 + 0.08 * Math.sin(x * 26 + z * 18) * Math.cos(y * 22);
+    pos.setXYZ(i, sx * n, sy * n, sz * n);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Smooth Callebaut/Hershey-style teardrop chocolate chip (white or dark).
+ */
+function createChipDropGeometry(scale = 1) {
+  const pts = [
+    new THREE.Vector2(0.0, -0.04 * scale),
+    new THREE.Vector2(0.072 * scale, -0.036 * scale),
+    new THREE.Vector2(0.082 * scale, -0.008 * scale),
+    new THREE.Vector2(0.068 * scale, 0.032 * scale),
+    new THREE.Vector2(0.036 * scale, 0.072 * scale),
+    new THREE.Vector2(0.01 * scale, 0.104 * scale),
+    new THREE.Vector2(0.0, 0.112 * scale),
+  ];
+  return new THREE.LatheGeometry(pts, 18);
+}
+
+/**
+ * Delicate velvety maicena alfajor shell with plump rounded bevel and subtle hand-cut character.
+ */
+function createMaicenaShellGeometry(radius = 0.98, height = 0.34) {
+  const pts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(radius * 0.86, 0.0),
+    new THREE.Vector2(radius * 0.955, height * 0.1),
+    new THREE.Vector2(radius * 0.995, height * 0.32),
+    new THREE.Vector2(radius * 1.0, height * 0.56),
+    new THREE.Vector2(radius * 0.96, height * 0.78),
+    new THREE.Vector2(radius * 0.85, height * 0.92),
+    new THREE.Vector2(radius * 0.52, height * 0.985),
+    new THREE.Vector2(0.0, height),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 72);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
     const a = Math.atan2(z, x);
-    const r = Math.sqrt(x * x + z * z);
-    // Natural chunky bakery dough undulations
-    const bump =
-      1 +
-      0.065 * Math.sin(a * 4 + r * 3.2) +
-      0.045 * Math.cos(a * 7 - r * 4.5) +
-      0.03 * Math.sin(x * 5.2 + z * 4.7);
-    const verticalRipple = 0.04 * Math.sin(x * 4.1) * Math.cos(z * 4.3) * (isTop ? 1 : -0.35);
-    pos.setX(i, x * bump);
-    pos.setZ(i, z * bump);
-    pos.setY(i, y + verticalRipple);
+    // Ultra-subtle artisan hand-cut warmth (0.8%)
+    const w = 1 + 0.008 * Math.sin(a * 3 + 0.4) + 0.005 * Math.cos(a * 5 - 0.8);
+    pos.setXYZ(i, x * w, y, z * w);
   }
   geo.computeVertexNormals();
   return geo;
+}
+
+/**
+ * Fine 3D tapered shredded coconut flake (catches light cleanly from all angles — no flat ribbon or blocky bricks).
+ */
+function createCoconutWispGeometry() {
+  const geo = new THREE.SphereGeometry(0.055, 8, 6);
+  geo.scale(1.25, 0.24, 0.42);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const bend = (x * x) * 1.4;
+    pos.setXYZ(i, x, y, z + bend);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Builds a single detailed miniature Alfajor de Maicena (used inside the PET Dome Cup stack!).
+ */
+function createMiniAlfajorGroup(cookieMat, fillingMat, coconutRimMat, scale = 1) {
+  const g = new THREE.Group();
+  const shellGeo = createMaicenaShellGeometry(0.42 * scale, 0.15 * scale);
+
+  const bot = new THREE.Mesh(shellGeo, cookieMat);
+  bot.rotation.x = Math.PI;
+  bot.position.y = -0.08 * scale;
+  g.add(bot);
+
+  const top = new THREE.Mesh(shellGeo, cookieMat);
+  top.position.y = 0.08 * scale;
+  g.add(top);
+
+  const fill = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.415 * scale, 0.415 * scale, 0.18 * scale, 32),
+    coconutRimMat || fillingMat
+  );
+  g.add(fill);
+
+  // Subtle bulging glossy dulce de leche peek band
+  const peek = new THREE.Mesh(
+    new THREE.TorusGeometry(0.405 * scale, 0.038 * scale, 10, 28),
+    fillingMat
+  );
+  peek.rotation.x = Math.PI / 2;
+  g.add(peek);
+
+  return g;
 }
 
 /**
@@ -755,6 +933,66 @@ export class DessertCupScene {
       slice.position.set(0.06, topY + 0.24, 0.04);
       slice.rotation.set(0.42, 0.25, 0.88);
       this.groups.toppings.add(slice);
+    } else if (toppingCfg.style === 'choco-pasion') {
+      // Chantilly cloud with passionfruit seeds on one side + rich dark chocolate crumble mound on the other
+      const cloud = createWhippedCloudGroup(chantillyMat, -0.22, 1.05);
+      cloud.position.y = topY - 0.02;
+      this.groups.toppings.add(cloud);
+
+      const crumbColors = [0x2a1208, 0x3f1d0e, 0x1e0b05, 0x562b16];
+      const crumbGeo = new THREE.SphereGeometry(0.036, 7, 6);
+      for (let i = 0; i < 64; i++) {
+        const a = (i * 2.39996) % (Math.PI * 2);
+        const r = Math.sqrt((i % 32) / 32) * 0.4;
+        const cx = 0.24 + Math.cos(a) * r * 0.9;
+        const cz = Math.sin(a) * r;
+        if (cx * cx + cz * cz > 0.72 * 0.72) continue;
+        const h = Math.max(0, 0.2 - r * 0.35) + (i % 4) * 0.02;
+        const bit = new THREE.Mesh(
+          crumbGeo,
+          new THREE.MeshStandardMaterial({ color: crumbColors[i % crumbColors.length], roughness: 0.78 })
+        );
+        bit.position.set(cx, topY + 0.03 + h, cz);
+        bit.scale.set(1.2, 0.7, 0.9);
+        this.groups.toppings.add(bit);
+      }
+
+      const seedMat = new THREE.MeshPhysicalMaterial({ color: 0x241307, roughness: 0.1, clearcoat: 1.0 });
+      const seedGeo = new THREE.SphereGeometry(0.024, 8, 6);
+      seedGeo.scale(1.4, 0.5, 0.85);
+      for (let i = 0; i < 10; i++) {
+        const a = i * 1.9;
+        const d = 0.04 + (i / 10) * 0.18;
+        const seed = new THREE.Mesh(seedGeo, seedMat);
+        seed.position.set(-0.2 + Math.cos(a) * d, topY + 0.28, Math.sin(a) * d);
+        this.groups.toppings.add(seed);
+      }
+    } else if (toppingCfg.style === 'choco-coco') {
+      // Chantilly cloud + snowy coconut flakes + dark chocolate crumble sprinkle (Prestigio Choco Coco)
+      const cloud = createWhippedCloudGroup(chantillyMat, -0.16, 1.08);
+      cloud.position.y = topY - 0.02;
+      this.groups.toppings.add(cloud);
+
+      const cocoMat = new THREE.MeshStandardMaterial({ color: 0xfffcf6, roughness: 0.8 });
+      const cocoGeo = createCoconutWispGeometry();
+      for (let i = 0; i < 42; i++) {
+        const a = i * 2.39996;
+        const d = 0.08 + Math.sqrt(i / 42) * 0.58;
+        const f = new THREE.Mesh(cocoGeo, cocoMat);
+        f.position.set(Math.cos(a) * d, topY + 0.14 * (1 - d * 0.6) + 0.03, Math.sin(a) * d);
+        f.rotation.set(i * 0.5, a, i * 0.7);
+        this.groups.toppings.add(f);
+      }
+
+      const cacaoMat = new THREE.MeshStandardMaterial({ color: 0x2d1409, roughness: 0.78 });
+      const crumbGeo = new THREE.SphereGeometry(0.03, 7, 6);
+      for (let i = 0; i < 36; i++) {
+        const a = i * 2.1 + 0.5;
+        const d = 0.05 + Math.sqrt(i / 36) * 0.45;
+        const bit = new THREE.Mesh(crumbGeo, cacaoMat);
+        bit.position.set(0.14 + Math.cos(a) * d * 0.85, topY + 0.18 * (1 - d * 0.55) + 0.04, Math.sin(a) * d * 0.85);
+        this.groups.toppings.add(bit);
+      }
     } else if (toppingCfg.style === 'passionfruit') {
       const cloud = createWhippedCloudGroup(chantillyMat, -0.22, 0.98);
       cloud.position.y = topY - 0.02;
@@ -830,214 +1068,540 @@ export class DessertCupScene {
     }
   }
 
-  // ==================== MODEL 2: GALLETA ESTILO NEW YORK & COOKIE BITES ====================
+  // ==================== MODEL 2: GALLETA ESTILO NEW YORK & BOX MINI CHIPS ====================
   buildGalletaModel(preset) {
     Object.values(this.galletaLayers).forEach((g) => this.clearGroup(g));
 
-    const doughTex = getPastryTextures('crumble', preset.doughColor, preset.doughSecondary);
+    const isPowdered = preset.style === 'ny-red-velvet' || preset.style === 'ny-lemon-pie';
+    const doughTex = getPastryTextures(
+      isPowdered ? 'cookie-dough-powdered' : 'cookie-dough',
+      preset.doughColor,
+      preset.doughSecondary
+    );
+    doughTex.map.repeat.set(2, 2);
+    doughTex.bumpMap.repeat.set(2, 2);
+
     const doughMat = new THREE.MeshStandardMaterial({
       map: doughTex.map,
       bumpMap: doughTex.bumpMap,
-      bumpScale: 0.055,
-      roughness: 0.84,
+      bumpScale: 0.042,
+      roughness: 0.86,
+      metalness: 0.0,
+      vertexColors: true,
     });
+
     const coreMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(preset.coreColor),
-      roughness: 0.16,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.1,
+      roughness: 0.14,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.08,
     });
+
     const chunkMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(preset.chunkColor),
-      roughness: 0.22,
-      clearcoat: 0.72,
+      roughness: 0.26,
+      clearcoat: 0.58,
+      clearcoatRoughness: 0.18,
     });
 
+    // -------- BOX MINI CHIPS (Kraft Round Bowl + Giby's Sticker + Clear Lid + Mini Cookies + Chocolate Dip!) --------
     if (preset.style === 'bites') {
-      // Craft tray + cluster of golden Mini Cookie Bites + Glossy Dipping Sauce Ramekin!
-      const trayMat = new THREE.MeshStandardMaterial({ color: 0xc9a374, roughness: 0.88 });
-      const tray = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.05, 0.16, 40), trayMat);
-      tray.position.y = -0.52;
-      this.galletaLayers.bottom.add(tray);
-
-      // Dipping sauce ceramic cup with glossy chocolate sauce
-      const ramekin = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.42, 0.35, 0.36, 32),
-        new THREE.MeshStandardMaterial({ color: 0xf4eadc, roughness: 0.35 })
-      );
-      ramekin.position.set(0.46, -0.26, -0.25);
-      const dipSauce = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.05, 32), coreMat);
-      dipSauce.position.set(0.46, -0.09, -0.25);
-      this.galletaLayers.core.add(ramekin, dipSauce);
-
-      // 6 plump Mini Cookie Bites nestled on the tray
-      const biteCoords = [
-        [-0.45, -0.32, 0.26],
-        [0.08, -0.32, 0.42],
-        [-0.48, -0.32, -0.28],
-        [-0.04, -0.32, -0.04],
-        [-0.24, -0.02, 0.12],
-        [0.24, -0.02, 0.22],
-      ];
-      const biteGeo = createOrganicCookieDomeGeometry(0.32, 0.22, true);
-      const chipGeo = new THREE.DodecahedronGeometry(0.052, 0);
-
-      biteCoords.forEach(([x, y, z], idx) => {
-        const bite = new THREE.Mesh(biteGeo, doughMat);
-        bite.position.set(x, y, z);
-        bite.rotation.y = idx * 1.1;
-        this.galletaLayers.top.add(bite);
-
-        for (let c = 0; c < 4; c++) {
-          const a = c * 1.6 + idx;
-          const chip = new THREE.Mesh(chipGeo, chunkMat);
-          chip.position.set(x + Math.cos(a) * 0.16, y + 0.13, z + Math.sin(a) * 0.16);
-          chip.scale.set(1.1, 0.65, 0.9);
-          this.galletaLayers.chunks.add(chip);
-        }
+      const kraftTex = getPastryTextures('kraft', '#C59A6B', '#9D7144');
+      const kraftOuterMat = new THREE.MeshStandardMaterial({
+        map: kraftTex.map,
+        bumpMap: kraftTex.bumpMap,
+        bumpScale: 0.012,
+        roughness: 0.88,
+        side: THREE.DoubleSide,
       });
+      const kraftInnerMat = new THREE.MeshStandardMaterial({
+        color: 0xb78b5c,
+        roughness: 0.92,
+        side: THREE.DoubleSide,
+      });
+
+      // Tapered Kraft paper round bowl (open top)
+      const bowlWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.02, 0.84, 0.64, 56, 1, true),
+        kraftOuterMat
+      );
+      bowlWall.position.y = -0.26;
+      const bowlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.04, 48), kraftInnerMat);
+      bowlBase.position.y = -0.57;
+      const bowlRim = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.032, 12, 56), kraftOuterMat);
+      bowlRim.rotation.x = Math.PI / 2;
+      bowlRim.position.y = 0.06;
+
+      // Official Giby's Cakes circular die-cut sticker wrapped cleanly (1:1 aspect ratio) onto the front of the kraft bowl
+      const stickerArc = 0.51;
+      const stickerGeo = new THREE.CylinderGeometry(
+        0.955,
+        0.925,
+        0.48,
+        28,
+        1,
+        true,
+        -stickerArc / 2,
+        stickerArc
+      );
+      const stickerMat = new THREE.MeshStandardMaterial({
+        map: this.stickerTexture,
+        transparent: true,
+        alphaTest: 0.08,
+        roughness: 0.42,
+      });
+      const bowlSticker = new THREE.Mesh(stickerGeo, stickerMat);
+      bowlSticker.position.y = -0.26;
+      this.galletaLayers.bottom.add(bowlWall, bowlBase, bowlRim, bowlSticker);
+
+      // 11 Plump golden mini chocolate chip cookies nestled generously inside the kraft bowl
+      const miniCookieGeo = createNYCookieBodyGeometry({
+        radius: 0.27,
+        domeHeight: 0.19,
+        baseY: -0.08,
+        primaryHex: preset.doughColor,
+        secondaryHex: preset.doughSecondary,
+      });
+      const miniChipGeo = createChipDropGeometry(0.55);
+
+      const bitePositions = [
+        [-0.52, -0.24, 0.24],
+        [0.02, -0.26, 0.56],
+        [0.54, -0.24, 0.22],
+        [-0.5, -0.24, -0.3],
+        [0.48, -0.24, -0.32],
+        [0.0, -0.25, -0.54],
+        [-0.36, -0.02, 0.36],
+        [0.36, -0.02, 0.38],
+        [-0.42, -0.02, -0.14],
+        [0.4, -0.02, -0.18],
+        [-0.08, 0.04, 0.44],
+      ];
+
+      bitePositions.forEach(([x, y, z], idx) => {
+        const cookieGroup = new THREE.Group();
+        const mesh = new THREE.Mesh(miniCookieGeo, doughMat);
+        cookieGroup.add(mesh);
+
+        // 6 smooth chocolate chips nestled into each mini cookie
+        for (let c = 0; c < 6; c++) {
+          const a = c * 1.05 + idx * 0.7;
+          const d = 0.06 + (c % 3) * 0.065;
+          const cx = Math.cos(a) * d;
+          const cz = Math.sin(a) * d;
+          const cy = sampleNYCookieTopY(cx, cz, 0.27, 0.19, -0.08) - 0.015;
+          const chip = new THREE.Mesh(miniChipGeo, chunkMat);
+          chip.position.set(cx, cy, cz);
+          chip.rotation.set((c - 2) * 0.25, a, (idx % 3) * 0.2);
+          cookieGroup.add(chip);
+        }
+
+        cookieGroup.position.set(x, y, z);
+        cookieGroup.rotation.set(
+          Math.sin(idx * 1.7) * 0.28,
+          idx * 1.15,
+          Math.cos(idx * 2.1) * 0.28
+        );
+        this.galletaLayers.top.add(cookieGroup);
+      });
+
+      // Mini translucent PET dipping cup with glossy chocolate sauce + mini Giby's lid nestled in center!
+      const dipCupGroup = new THREE.Group();
+      const dipWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.22, 0.3, 32, 1, true),
+        this.petMaterial
+      );
+      const dipSauce = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.26, 0.21, 0.22, 32),
+        coreMat
+      );
+      dipSauce.position.y = -0.02;
+      const dipLidRim = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.295, 0.295, 0.04, 32),
+        this.petMaterial
+      );
+      dipLidRim.position.y = 0.15;
+      const dipLogoTop = new THREE.Mesh(
+        new THREE.CircleGeometry(0.22, 32),
+        new THREE.MeshStandardMaterial({ map: this.stickerTexture, transparent: true, roughness: 0.38 })
+      );
+      dipLogoTop.rotation.x = -Math.PI / 2;
+      dipLogoTop.position.y = 0.175;
+      dipCupGroup.add(dipWall, dipSauce, dipLidRim, dipLogoTop);
+      dipCupGroup.position.set(0.02, 0.06, -0.04);
+      dipCupGroup.rotation.set(0.12, 0.25, -0.08);
+      this.galletaLayers.core.add(dipCupGroup);
+
+      // Crystal-clear snap-on transparent PET lid over the Kraft bowl (lifts cleanly on "Separar capas"!)
+      const lidRim = new THREE.Mesh(
+        new THREE.TorusGeometry(1.04, 0.034, 12, 56),
+        this.petMaterial
+      );
+      lidRim.rotation.x = Math.PI / 2;
+      lidRim.position.y = 0.09;
+      const lidCollar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.95, 1.03, 0.18, 56, 1, true),
+        this.petMaterial
+      );
+      lidCollar.position.y = 0.18;
+      const lidTop = new THREE.Mesh(
+        new THREE.CircleGeometry(0.95, 56),
+        this.petMaterial
+      );
+      lidTop.rotation.x = -Math.PI / 2;
+      lidTop.position.y = 0.27;
+      this.galletaLayers.chunks.add(lidRim, lidCollar, lidTop);
       return;
     }
 
-    // Thick, tall New York Style Cookie with hidden molten core!
-    const bottomGeo = createOrganicCookieDomeGeometry(1.12, 0.26, false);
-    const bottomMesh = new THREE.Mesh(bottomGeo, doughMat);
-    bottomMesh.position.y = -0.18;
-    this.galletaLayers.bottom.add(bottomMesh);
+    // -------- REALISTIC THICK NEW YORK STYLE COOKIE --------
+    const cookieR = 1.06;
+    const domeH = 0.78;
+    const baseY = -0.34;
 
-    // Molten gooey chocolate / pistachio core revealed when exploded!
-    const coreMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 0.22, 36), coreMat);
-    coreMesh.position.y = -0.08;
+    // 1. Unified plump craggy bakery mound (zero fake gap or pinched rim!)
+    const bodyGeo = createNYCookieBodyGeometry({
+      radius: cookieR,
+      domeHeight: domeH,
+      baseY,
+    });
+    const bodyMesh = new THREE.Mesh(bodyGeo, doughMat);
+    bodyMesh.castShadow = true;
+    bodyMesh.receiveShadow = true;
+    this.galletaLayers.top.add(bodyMesh);
+
+    // 2. Toasted golden-brown bottom crust medallion (nested flush beneath; drops cleanly on explode!)
+    const bottomCrustMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(preset.doughSecondary),
+      bumpMap: doughTex.bumpMap,
+      bumpScale: 0.025,
+      roughness: 0.9,
+    });
+    const bottomDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.82, 0.09, 44), bottomCrustMat);
+    bottomDisc.position.y = baseY + 0.05;
+    this.galletaLayers.bottom.add(bottomDisc);
+
+    // 3. Luscious molten core hidden inside the thick center (revealed when layers separate!)
+    const coreGeo = new THREE.SphereGeometry(0.64, 32, 20);
+    coreGeo.scale(1.08, 0.36, 1.04);
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    coreMesh.position.y = baseY + 0.28;
     this.galletaLayers.core.add(coreMesh);
 
-    const topGeo = createOrganicCookieDomeGeometry(1.12, 0.56, true);
-    const topMesh = new THREE.Mesh(topGeo, doughMat);
-    topMesh.position.y = -0.16;
-    this.galletaLayers.top.add(topMesh);
+    // 4. Smooth melted chocolate chunks / chips nestled realistically INTO the dough surface!
+    const meltedChunkGeo = createMeltedChunkGeometry(1.0);
+    const chipDropGeo = createChipDropGeometry(1.0);
 
-    // Chunky glossy chocolate/white-choc chunks embedded over the dome
-    const chunkGeo = new THREE.DodecahedronGeometry(0.125, 0);
-    for (let i = 0; i < 16; i++) {
-      const a = i * 2.39996;
-      const dist = 0.14 + Math.sqrt(i / 16) * 0.82;
-      const domeY = Math.sqrt(Math.max(0.05, 1 - Math.pow(dist / 1.12, 2))) * 0.52;
-      const chunk = new THREE.Mesh(chunkGeo, chunkMat);
-      chunk.position.set(Math.cos(a) * dist, -0.16 + domeY * 0.95, Math.sin(a) * dist);
-      chunk.scale.set(1.25, 0.55, 0.95);
-      chunk.rotation.set(i * 0.5, i * 1.1, i * 0.3);
-      this.galletaLayers.chunks.add(chunk);
+    const whiteChipMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(preset.whiteChipColor || '#F7ECDA'),
+      roughness: 0.24,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.2,
+    });
+
+    const chunkCount = preset.style === 'ny-oreo' ? 14 : 18;
+    for (let i = 0; i < chunkCount; i++) {
+      const a = i * 2.39996 + 0.45;
+      const dist = 0.16 + Math.sqrt((i + 0.5) / chunkCount) * 0.78;
+      const cx = Math.cos(a) * dist;
+      const cz = Math.sin(a) * dist;
+      const surfaceY = sampleNYCookieTopY(cx, cz, cookieR, domeH, baseY);
+
+      const useWhiteChip =
+        (preset.style === 'ny-byn' && i % 2 === 1) ||
+        preset.style === 'ny-lemon-pie' ||
+        preset.style === 'ny-red-velvet';
+
+      const geo = useWhiteChip && preset.style !== 'ny-red-velvet' ? chipDropGeo : meltedChunkGeo;
+      const mat = useWhiteChip ? whiteChipMat : chunkMat;
+      const piece = new THREE.Mesh(geo, mat);
+
+      // Sink 50% into the dough so it looks baked IN rather than glued on top!
+      piece.position.set(cx, surfaceY - 0.032, cz);
+
+      // Tilt naturally along the cookie dome normal
+      const slope = (dist / cookieR) * 0.72;
+      piece.rotation.set(Math.sin(a) * slope, a + i * 0.4, -Math.cos(a) * slope);
+      const s = 0.85 + (i % 3) * 0.18;
+      piece.scale.set(s, s * 0.9, s);
+      this.galletaLayers.chunks.add(piece);
     }
 
-    // Flaky sea salt crystals (or pistachio bits for pistachio NY cookie)
-    const accentMat =
-      preset.style === 'ny-pistachio'
-        ? new THREE.MeshStandardMaterial({ color: 0x7d8f59, roughness: 0.55 })
-        : new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.15, clearcoat: 1.0 });
-    const flakeGeo = new THREE.OctahedronGeometry(0.036, 0);
-    for (let i = 0; i < 18; i++) {
-      const a = i * 1.9 + 0.5;
-      const dist = 0.12 + (i / 18) * 0.68;
-      const domeY = Math.sqrt(Math.max(0.05, 1 - Math.pow(dist / 1.12, 2))) * 0.55;
-      const flake = new THREE.Mesh(flakeGeo, accentMat);
-      flake.position.set(Math.cos(a) * dist, -0.14 + domeY, Math.sin(a) * dist);
-      flake.scale.set(1.3, 0.4, 0.9);
-      this.galletaLayers.chunks.add(flake);
+    // 5. Flavor-specific signature bakery details from the real Giby's Cakes photos!
+    if (preset.style === 'ny-oreo') {
+      // Two real Oreo sandwich cookie wedges baked upright into the crown (just like GALLETA NY OREO.jpeg!)
+      const waferMat = new THREE.MeshStandardMaterial({ color: 0x1e1410, roughness: 0.85 });
+      const cremeMat = new THREE.MeshStandardMaterial({ color: 0xf7f2ea, roughness: 0.55 });
+      const createOreoWedge = () => {
+        const oreo = new THREE.Group();
+        const wGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.048, 28, 1, false, 0, Math.PI * 1.15);
+        const cGeo = new THREE.CylinderGeometry(0.255, 0.255, 0.045, 24, 1, false, 0, Math.PI * 1.15);
+        const w1 = new THREE.Mesh(wGeo, waferMat);
+        w1.position.y = 0.045;
+        const creme = new THREE.Mesh(cGeo, cremeMat);
+        const w2 = new THREE.Mesh(wGeo, waferMat);
+        w2.position.y = -0.045;
+        oreo.add(w1, creme, w2);
+        return oreo;
+      };
+
+      const wedge1 = createOreoWedge();
+      wedge1.position.set(-0.08, baseY + domeH + 0.08, 0.04);
+      wedge1.rotation.set(1.38, 0.4, -0.25);
+      const wedge2 = createOreoWedge();
+      wedge2.position.set(0.22, baseY + domeH + 0.02, -0.08);
+      wedge2.rotation.set(1.45, -1.1, 0.35);
+      this.galletaLayers.chunks.add(wedge1, wedge2);
+    } else if (preset.style === 'ny-chocoavellana') {
+      // Roasted hazelnut halves + glossy hazelnut-chocolate peek nestled on the dome
+      const nutKernelMat = new THREE.MeshStandardMaterial({ color: 0xe3c396, roughness: 0.52 });
+      const nutSkinMat = new THREE.MeshStandardMaterial({ color: 0x6e3f20, roughness: 0.65 });
+      const nutCoords = [
+        [0.32, 0.24],
+        [-0.38, 0.18],
+        [0.08, -0.36],
+        [-0.22, -0.28],
+        [0.44, -0.14],
+      ];
+      nutCoords.forEach(([nx, nz], idx) => {
+        const ny = sampleNYCookieTopY(nx, nz, cookieR, domeH, baseY) - 0.015;
+        const nut = new THREE.Mesh(
+          new THREE.SphereGeometry(0.085, 14, 10),
+          idx % 2 === 0 ? nutSkinMat : nutKernelMat
+        );
+        nut.scale.set(1.1, 0.72, 0.92);
+        nut.position.set(nx, ny, nz);
+        nut.rotation.set(idx * 0.4, idx * 1.2, 0.2);
+        this.galletaLayers.chunks.add(nut);
+      });
+
+      // Subtle glossy molten hazelnut-chocolate peek on the front crown
+      const peek = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), coreMat);
+      peek.scale.set(1.3, 0.32, 0.9);
+      peek.position.set(0.05, sampleNYCookieTopY(0.05, 0.22, cookieR, domeH, baseY) - 0.03, 0.22);
+      this.galletaLayers.chunks.add(peek);
+    } else if (preset.style === 'ny-doble-choco') {
+      // Delicate flaky Maldon-style sea salt crystals on top of Doble Chocolate (just like GALLETA NY CHOCO DOBLE.jpeg!)
+      const saltMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        roughness: 0.18,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.88,
+      });
+      const flakeGeo = new THREE.BoxGeometry(0.044, 0.01, 0.034);
+      for (let i = 0; i < 16; i++) {
+        const a = i * 2.1 + 0.3;
+        const dist = 0.08 + (i / 16) * 0.56;
+        const sx = Math.cos(a) * dist;
+        const sz = Math.sin(a) * dist;
+        const sy = sampleNYCookieTopY(sx, sz, cookieR, domeH, baseY) + 0.008;
+        const flake = new THREE.Mesh(flakeGeo, saltMat);
+        flake.position.set(sx, sy, sz);
+        flake.rotation.set((i % 3) * 0.18, a, ((i + 1) % 3) * 0.15);
+        this.galletaLayers.chunks.add(flake);
+      }
+    } else if (preset.style === 'ny-lemon-pie') {
+      // Subtle glossy lemon curd center peek on the crown
+      const curdPeek = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 14), coreMat);
+      curdPeek.scale.set(1.2, 0.3, 1.05);
+      curdPeek.position.set(0.0, sampleNYCookieTopY(0, 0, cookieR, domeH, baseY) - 0.035, 0.05);
+      this.galletaLayers.chunks.add(curdPeek);
     }
   }
 
-  // ==================== MODEL 3: ALFAJOR DE MAICENA ====================
+  // ==================== MODEL 3: ALFAJOR DE MAICENA (REALISTA & VASO DOMO) ====================
   buildAlfajorModel(preset) {
     Object.values(this.alfajorLayers).forEach((g) => this.clearGroup(g));
 
-    const isDipped = preset.style === 'dipped';
-    const cookieTex = getPastryTextures('sponge', preset.cookieColor, preset.cookieSecondary);
-    const cookieMat = isDipped
-      ? new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color(preset.cookieColor),
-          roughness: 0.18,
-          clearcoat: 0.88,
-          clearcoatRoughness: 0.12,
-        })
-      : new THREE.MeshStandardMaterial({
-          map: cookieTex.map,
-          bumpMap: cookieTex.bumpMap,
-          bumpScale: 0.018,
-          roughness: 0.94, // Authentic powdery matte maicena finish!
-        });
+    // Authentic powdery pale-ivory maicena shortbread texture (NO dark cake dots!)
+    const maicenaTex = getPastryTextures('maicena', preset.cookieColor, preset.cookieSecondary);
+    const cookieMat = new THREE.MeshStandardMaterial({
+      map: maicenaTex.map,
+      bumpMap: maicenaTex.bumpMap,
+      bumpScale: 0.014,
+      roughness: 0.96,
+      metalness: 0.0,
+    });
 
     const fillingMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(preset.fillingColor),
-      roughness: 0.2,
-      clearcoat: 0.78,
-      clearcoatRoughness: 0.14,
+      roughness: 0.22,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.16,
     });
 
-    // Bottom delicate maicena cookie shell (gently beveled disc)
-    const shellPts = [
-      new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.92, 0.0),
-      new THREE.Vector2(1.02, 0.08),
-      new THREE.Vector2(1.03, 0.22),
-      new THREE.Vector2(0.96, 0.3),
-      new THREE.Vector2(0.0, 0.34),
-    ];
-    const shellGeo = new THREE.LatheGeometry(shellPts, 56);
+    const rimColorHex =
+      preset.rimType === 'pistachio'
+        ? '#8CA262'
+        : preset.rimType === 'cocoa'
+          ? '#4D2816'
+          : '#FAF4E8';
+    const rimTex = getPastryTextures('coconut-rim', preset.fillingColor, rimColorHex);
+    rimTex.map.repeat.set(3, 1);
+    rimTex.bumpMap.repeat.set(3, 1);
+    const coconutRimMat = new THREE.MeshStandardMaterial({
+      map: rimTex.map,
+      bumpMap: rimTex.bumpMap,
+      bumpScale: 0.045,
+      roughness: 0.84,
+    });
 
+    // -------- VASO DOMO DE ALFAJORES (Modeled directly on ALFAJORES TRADICIONALES 2.jpeg!) --------
+    if (preset.style === 'cup-stack') {
+      // Crystal-clear PET cup + Giby's Cakes die-cut circular sticker on front
+      const cupPoints = [
+        new THREE.Vector2(0.0, -0.82),
+        new THREE.Vector2(0.56, -0.82),
+        new THREE.Vector2(0.66, -0.66),
+        new THREE.Vector2(0.92, 0.76),
+        new THREE.Vector2(0.98, 0.81),
+        new THREE.Vector2(0.95, 0.85),
+        new THREE.Vector2(0.89, 0.78),
+        new THREE.Vector2(0.64, -0.65),
+        new THREE.Vector2(0.54, -0.78),
+        new THREE.Vector2(0.0, -0.78),
+      ];
+      const cupMesh = new THREE.Mesh(new THREE.LatheGeometry(cupPoints, 64), this.petMaterial);
+      this.alfajorLayers.bottomCookie.add(cupMesh);
+
+      const stickerArc = 0.73;
+      const stickerGeo = new THREE.CylinderGeometry(
+        0.84,
+        0.74,
+        0.58,
+        32,
+        1,
+        true,
+        -stickerArc / 2,
+        stickerArc
+      );
+      const cupSticker = new THREE.Mesh(
+        stickerGeo,
+        new THREE.MeshStandardMaterial({
+          map: this.stickerTexture,
+          transparent: true,
+          alphaTest: 0.08,
+          roughness: 0.36,
+        })
+      );
+      cupSticker.position.y = -0.02;
+      this.alfajorLayers.bottomCookie.add(cupSticker);
+
+      // 7 plump mini alfajores stacked naturally inside the PET cup
+      const stackSpecs = [
+        { pos: [-0.24, -0.44, 0.14], rot: [0.35, 0.4, 0.92], sc: 0.92 },
+        { pos: [0.24, -0.42, -0.1], rot: [-0.3, -0.5, -0.88], sc: 0.92 },
+        { pos: [0.02, -0.42, -0.22], rot: [0.65, 0.2, 0.15], sc: 0.9 },
+        { pos: [-0.28, 0.14, -0.14], rot: [0.25, 0.7, 0.78], sc: 0.98 },
+        { pos: [0.28, 0.16, 0.16], rot: [-0.35, -0.4, -0.72], sc: 0.98 },
+        { pos: [-0.04, 0.56, 0.06], rot: [0.18, 0.5, -0.14], sc: 1.02 },
+        { pos: [0.04, 1.02, -0.04], rot: [0.06, -0.3, 0.08], sc: 1.0 },
+      ];
+      stackSpecs.forEach((s) => {
+        const mini = createMiniAlfajorGroup(cookieMat, fillingMat, coconutRimMat, s.sc);
+        mini.position.set(...s.pos);
+        mini.rotation.set(...s.rot);
+        this.alfajorLayers.filling.add(mini);
+      });
+
+      // Crystal-clear PET dome lid capping the stacked alfajores
+      const domePts = [
+        new THREE.Vector2(0.99, 0.8),
+        new THREE.Vector2(0.96, 0.86),
+        new THREE.Vector2(0.88, 1.1),
+        new THREE.Vector2(0.68, 1.38),
+        new THREE.Vector2(0.36, 1.56),
+        new THREE.Vector2(0.0, 1.62),
+      ];
+      const domeLid = new THREE.Mesh(new THREE.LatheGeometry(domePts, 56), this.petMaterial);
+      this.alfajorLayers.topCookie.add(domeLid);
+      return;
+    }
+
+    // -------- HERO INDIVIDUAL ALFAJOR DE MAICENA (ULTRA-REALISTIC) --------
+    const shellGeo = createMaicenaShellGeometry(1.0, 0.34);
+
+    // Bottom delicate velvety maicena shell
     const botShell = new THREE.Mesh(shellGeo, cookieMat);
     botShell.rotation.x = Math.PI;
-    botShell.position.y = -0.22;
+    botShell.position.y = -0.23;
+    botShell.castShadow = true;
+    botShell.receiveShadow = true;
     this.alfajorLayers.bottomCookie.add(botShell);
 
-    // Thick, luscious Dulce de Leche / Pistachio filling core
-    const fillPts = [
-      new THREE.Vector2(0.0, -0.24),
-      new THREE.Vector2(0.95, -0.24),
-      new THREE.Vector2(1.02, -0.1),
-      new THREE.Vector2(1.04, 0.0),
-      new THREE.Vector2(1.02, 0.1),
-      new THREE.Vector2(0.95, 0.24),
-      new THREE.Vector2(0.0, 0.24),
-    ];
-    const fillMesh = new THREE.Mesh(new THREE.LatheGeometry(fillPts, 56), fillingMat);
-    fillMesh.position.y = 0.0;
-    this.alfajorLayers.filling.add(fillMesh);
-
-    // 78 Shredded coconut flakes (or crushed pistachios) adhering around the dulce de leche rim!
-    const flakeColors =
-      preset.rimType === 'pistachio'
-        ? [0x7d8f59, 0x9ab06f, 0x627345, 0xc9b47a]
-        : [0xfefbf5, 0xf7efe0, 0xfffdf9, 0xf2e8d5];
-    const flakeGeo = new THREE.BoxGeometry(0.11, 0.032, 0.048);
-    for (let i = 0; i < 78; i++) {
-      const a = (i / 78) * Math.PI * 2 + (i % 3) * 0.06;
-      const yOff = ((i % 5) - 2) * 0.085;
-      const r = 1.035 + (i % 2) * 0.018;
-      const flake = new THREE.Mesh(
-        flakeGeo,
-        new THREE.MeshStandardMaterial({ color: flakeColors[i % flakeColors.length], roughness: 0.72 })
-      );
-      flake.position.set(Math.cos(a) * r, yOff, Math.sin(a) * r);
-      flake.rotation.set(i * 0.6, -a + Math.PI / 2, (i % 4) * 0.35);
-      this.alfajorLayers.rimFlakes.add(flake);
-    }
-
-    // Top maicena cookie dome + delicate powdered sugar dusting
+    // Top delicate velvety maicena shell
     const topShell = new THREE.Mesh(shellGeo, cookieMat);
-    topShell.position.y = 0.22;
+    topShell.position.y = 0.23;
+    topShell.castShadow = true;
+    topShell.receiveShadow = true;
     this.alfajorLayers.topCookie.add(topShell);
 
-    if (!isDipped) {
-      const dustMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, transparent: true, opacity: 0.72 });
-      const dustGeo = new THREE.SphereGeometry(0.02, 6, 6);
-      for (let i = 0; i < 36; i++) {
-        const a = i * 2.39996;
-        const d = Math.sqrt(i / 36) * 0.85;
-        const speck = new THREE.Mesh(dustGeo, dustMat);
-        speck.position.set(Math.cos(a) * d, 0.56 - d * d * 0.05, Math.sin(a) * d);
-        speck.scale.set(1.2, 0.3, 1.2);
-        this.alfajorLayers.topCookie.add(speck);
+    // Thick, pillowy bulging Dulce de Leche / Pistachio / Chocolate core
+    const fillPts = [
+      new THREE.Vector2(0.0, -0.25),
+      new THREE.Vector2(0.92, -0.25),
+      new THREE.Vector2(0.985, -0.18),
+      new THREE.Vector2(1.015, -0.06),
+      new THREE.Vector2(1.022, 0.0),
+      new THREE.Vector2(1.015, 0.06),
+      new THREE.Vector2(0.985, 0.18),
+      new THREE.Vector2(0.92, 0.25),
+      new THREE.Vector2(0.0, 0.25),
+    ];
+    const fillMesh = new THREE.Mesh(new THREE.LatheGeometry(fillPts, 64), fillingMat);
+    this.alfajorLayers.filling.add(fillMesh);
+
+    // 320 Fine 3D shredded coconut flakes (or crushed pistachio/cocoa nibs) that separate cleanly into a loose halo!
+    const wispCount = 320;
+    const wispGeo =
+      preset.rimType === 'pistachio'
+        ? new THREE.SphereGeometry(0.038, 8, 6)
+        : createCoconutWispGeometry();
+    const wispMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.72,
+    });
+    const instancedWisps = new THREE.InstancedMesh(wispGeo, wispMat, wispCount);
+
+    const palette =
+      preset.rimType === 'pistachio'
+        ? [new THREE.Color('#7C9154'), new THREE.Color('#99B06B'), new THREE.Color('#5F733D'), new THREE.Color('#C4AF72')]
+        : preset.rimType === 'cocoa'
+          ? [new THREE.Color('#3B1B0D'), new THREE.Color('#592E18'), new THREE.Color('#2A1107'), new THREE.Color('#704026')]
+          : [new THREE.Color('#FFFFFF'), new THREE.Color('#FCF8F0'), new THREE.Color('#F5ECDC'), new THREE.Color('#FFFDF8')];
+
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < wispCount; i++) {
+      // Deterministic pseudo-random distribution hugging the bulging dulce de leche rim
+      const h1 = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+      const r1 = h1 - Math.floor(h1);
+      const h2 = Math.sin(i * 45.164 + 11.42) * 29341.213;
+      const r2 = h2 - Math.floor(h2);
+      const h3 = Math.sin(i * 93.719 + 4.81) * 18423.77;
+      const r3 = h3 - Math.floor(h3);
+
+      const angle = (i / wispCount) * Math.PI * 2 + (r1 - 0.5) * 0.08;
+      const yOff = (r2 - 0.5) * 0.36;
+      const radialBulge = 1.02 + Math.cos(yOff * 3.8) * 0.015 + r3 * 0.022;
+
+      dummy.position.set(Math.cos(angle) * radialBulge, yOff, Math.sin(angle) * radialBulge);
+      dummy.lookAt(Math.cos(angle) * 2.5, yOff + (r1 - 0.5) * 0.4, Math.sin(angle) * 2.5);
+      dummy.rotateZ((r2 - 0.5) * Math.PI);
+      dummy.rotateX((r3 - 0.5) * 0.55);
+
+      if (preset.rimType === 'pistachio') {
+        dummy.scale.set(0.8 + r1 * 0.9, 0.55 + r2 * 0.5, 0.7 + r3 * 0.8);
+      } else {
+        dummy.scale.set(0.75 + r1 * 0.75, 0.85 + r2 * 0.65, 0.9 + r3 * 0.5);
       }
+      dummy.updateMatrix();
+      instancedWisps.setMatrixAt(i, dummy.matrix);
+      instancedWisps.setColorAt(i, palette[i % palette.length]);
     }
+    instancedWisps.instanceMatrix.needsUpdate = true;
+    if (instancedWisps.instanceColor) instancedWisps.instanceColor.needsUpdate = true;
+    this.alfajorLayers.rimFlakes.add(instancedWisps);
   }
 
   // ==================== MODEL 4: MARQUESA ARTESANAL EN CAPAS ====================
@@ -1213,12 +1777,20 @@ export class DessertCupScene {
   }
 
   clearGroup(group) {
+    const disposed = new Set();
+    const disposeTree = (obj) => {
+      if (obj.children && obj.children.length > 0) {
+        [...obj.children].forEach(disposeTree);
+      }
+      if (obj.geometry && obj.geometry !== this.swirlGeo && !disposed.has(obj.geometry)) {
+        disposed.add(obj.geometry);
+        obj.geometry.dispose();
+      }
+    };
     while (group.children.length > 0) {
       const child = group.children[0];
       group.remove(child);
-      if (child.geometry && child.geometry !== this.swirlGeo) {
-        child.geometry.dispose();
-      }
+      disposeTree(child);
     }
   }
 
@@ -1560,12 +2132,12 @@ export class DessertCupScene {
       this.galletaLayers.top.position.y = 0.48 * ex;
       this.galletaLayers.chunks.position.y = 0.78 * ex;
     } else if (this.state.productType === 'alfajor') {
-      this.alfajorLayers.bottomCookie.position.y = -0.55 * ex;
+      this.alfajorLayers.bottomCookie.position.y = -0.62 * ex;
       this.alfajorLayers.filling.position.y = 0.0 * ex;
-      this.alfajorLayers.rimFlakes.position.y = 0.06 * ex;
-      const rimSpread = 1 + 0.22 * ex;
+      this.alfajorLayers.rimFlakes.position.y = 0.02 * ex;
+      const rimSpread = 1 + 0.26 * ex;
       this.alfajorLayers.rimFlakes.scale.set(rimSpread, 1, rimSpread);
-      this.alfajorLayers.topCookie.position.y = 0.58 * ex;
+      this.alfajorLayers.topCookie.position.y = 0.62 * ex;
     } else if (this.state.productType === 'marquesa') {
       this.marquesaLayers.plate.position.y = -0.42 * ex;
       this.marquesaLayers.layers.forEach((layerGroup, idx) => {

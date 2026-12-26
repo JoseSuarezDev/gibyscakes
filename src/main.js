@@ -38,46 +38,52 @@ const appState = {
 
 // ==================== HELPERS ====================
 function computeCucharableGrams() {
-  const baseG = BASES[appState.base].grams * 2;
-  const creamG = CREAMS[appState.cream].grams * 2;
-  const topG = TOPPINGS[appState.topping].grams;
-  const cupScale = appState.cup === '9oz' ? 0.78 : appState.cup === '10oz' ? 0.9 : 1.0;
-  return Math.round((baseG + creamG + topG) * cupScale);
+  return 250;
 }
 
 function getActiveProductMeta() {
   if (appState.productType === 'galleta') {
     const p = GALLETA_PRESETS.find((g) => g.id === appState.galletaId) || GALLETA_PRESETS[0];
+    const wLabel = p.weightLabel || `${p.grams} g`;
+    const isBites = p.style === 'bites';
     return {
       lineLabel: 'Galletas & Bocados',
       title: p.name,
       tag: p.tag,
       grams: p.grams,
+      weightLabel: wLabel,
       description: p.description,
       packaging: p.packaging,
-      detail: `${p.packaging} (${p.grams} g)`,
-      summaryHtml: `
-        <span><strong>Línea:</strong> Galletas &amp; Bocados</span>
-        <span><strong>Presentación:</strong> ${p.packaging}</span>
-        <span><strong>Fórmula:</strong> Mantequilla 100% real (${p.grams} g)</span>
-      `,
+      detail: isBites ? p.packaging : `${p.packaging}`,
+      summaryHtml: isBites
+        ? `
+          <span><strong>Línea:</strong> Galletas Mini Chips</span>
+          <span><strong>Bowl Personal:</strong> 15 uds + 1 dip o salsa</span>
+          <span><strong>Bowl Grande:</strong> 30 uds + 2 dips o salsas</span>
+        `
+        : `
+          <span><strong>Línea:</strong> Galletas Estilo NY</span>
+          <span><strong>Presentación:</strong> ${p.packaging}</span>
+          <span><strong>Peso unitario:</strong> ${p.grams} g al gramo</span>
+        `,
     };
   }
 
   if (appState.productType === 'alfajor') {
     const p = ALFAJOR_PRESETS.find((a) => a.id === appState.alfajorId) || ALFAJOR_PRESETS[0];
+    const wLabel = p.weightLabel || `${p.grams} g aprox. c/u`;
     return {
       lineLabel: 'Alfajores de Maicena',
       title: p.name,
       tag: p.tag,
       grams: p.grams,
+      weightLabel: wLabel,
       description: p.description,
       packaging: p.packaging,
-      detail: `${p.packaging} (${p.grams} g c/u)`,
+      detail: p.packaging,
       summaryHtml: `
-        <span><strong>Línea:</strong> Alfajores de Maicena</span>
-        <span><strong>Empaque:</strong> ${p.packaging}</span>
-        <span><strong>Peso unitario:</strong> ${p.grams} g al gramo</span>
+        <span><strong>Línea:</strong> Alfajores de Maicena (35 g aprox. c/u)</span>
+        <span><strong>Presentaciones:</strong> Vaso Domo 7 uds • Bandeja 15 uds • Bandeja Mini 30 uds</span>
       `,
     };
   }
@@ -112,7 +118,7 @@ function getActiveProductMeta() {
     grams,
     description: preset
       ? preset.description
-      : 'Fórmula personalizada capa por capa con mantequilla 100% real.',
+      : 'Fórmula personalizada capa por capa con productos frescos y de calidad.',
     packaging: cupCfg.label,
     detail:
       appState.cucharableMode === 'preset'
@@ -157,7 +163,7 @@ const scene3D = new DessertCupScene(canvas, {
 // Dynamic Precision Beats matching active 3D product!
 const BEAT_COPY_BY_TYPE = {
   galleta: [
-    { pct: 25, title: '01 · Masa Mantequilla Real', sub: 'Base dorada gruesa con bordes crujientes' },
+    { pct: 25, title: '01 · Masa Artesanal Dorada', sub: 'Base dorada gruesa con bordes crujientes' },
     { pct: 55, title: '02 · Centro Tierno Fundido', sub: 'Corazón suave de chocolate o pistacho al gramo' },
     { pct: 85, title: '03 · Trozos Selectos & Sal', sub: 'Chunks de chocolate amargo y escamas de sal marina' },
     { pct: 100, title: '04 · Empaque Craft & Yute', sub: 'Horneadas bajo pedido listas para disfrutar' },
@@ -175,7 +181,7 @@ const BEAT_COPY_BY_TYPE = {
     { pct: 100, title: '04 · Presentación Boutique', sub: 'Porción individual o formato para compartir' },
   ],
   cucharable: [
-    { pct: 25, title: '01 · Base & Bizcocho', sub: 'Miga húmeda o base crocante con mantequilla real' },
+    { pct: 25, title: '01 · Base & Bizcocho', sub: 'Miga húmeda o base crocante horneada al gramo' },
     { pct: 60, title: '02 · Cremas Artesanales', sub: 'Doble capa mangueada con precisión al gramo' },
     { pct: 85, title: '03 · Ganache & Toppings', sub: 'Chantilly, crocante, pistachos, Oreo o fruta' },
     { pct: 100, title: '04 · Empaque PET Cristalino', sub: 'Vasos 9 oz, 10 oz tapa diamante y 12 oz domo' },
@@ -221,13 +227,14 @@ function syncUIWithState(animate3D = true) {
   );
 
   // Hero pills
+  const weightText = meta.weightLabel || `${meta.grams} g`;
   document.getElementById('hero-flavor-pill').textContent = meta.title;
-  document.getElementById('hero-weight-pill').textContent = `${meta.grams} g`;
+  document.getElementById('hero-weight-pill').textContent = weightText;
 
   // Builder header
   document.getElementById('builder-mode-badge').textContent = meta.lineLabel;
   document.getElementById('builder-live-name').textContent = meta.title;
-  document.getElementById('builder-total-grams').textContent = `${meta.grams} g`;
+  document.getElementById('builder-total-grams').textContent = weightText;
   document.getElementById('builder-formula-summary').innerHTML = meta.summaryHtml;
 
   // Toggle Cucharable customizer subtabs
@@ -570,7 +577,12 @@ function renderCatalog() {
   showcaseEl.innerHTML = `
     <div class="catalog-layout">
       <div class="catalog-feature-media">
-        <img src="${activeCat.image}" alt="${activeCat.name} artesanales de Giby's Cakes" loading="lazy" />
+        <img
+          src="${activeCat.image}"
+          alt="${activeCat.name} artesanales de Giby's Cakes"
+          loading="lazy"
+          style="object-position: ${activeCat.imagePosition || 'center center'};${activeCat.imageAspect ? ` aspect-ratio: ${activeCat.imageAspect};` : ''}"
+        />
         <div class="catalog-media-caption">
           <span class="section-kicker">${activeCat.subtitle}</span>
           <h3>${activeCat.name}</h3>
@@ -584,29 +596,69 @@ function renderCatalog() {
           ${activeCat.items
             .map(
               (item) => `
-              <article class="product-card">
-                <div>
-                  <div class="product-card-head">
-                    <h4>${item.name}</h4>
-                    <span class="preset-tag" data-accent="${item.accent}">${item.badge}</span>
+              <article class="product-card ${item.image ? 'has-media' : ''} ${item.portrait ? 'is-portrait-media' : ''} ${item.wide ? 'is-wide' : ''}" data-card-id="${item.id}">
+                ${
+                  item.image
+                    ? `
+                    <div class="product-card-media">
+                      <img
+                        src="${item.image}"
+                        alt="${item.name} — Giby's Cakes"
+                        loading="lazy"
+                        style="object-position: ${item.imagePosition || 'center center'};"
+                      />
+                    </div>
+                  `
+                    : ''
+                }
+                <div class="product-card-content">
+                  <div>
+                    <div class="product-card-head">
+                      <h4>${item.name}</h4>
+                      <span class="preset-tag" data-accent="${item.accent}">${item.badge}</span>
+                    </div>
+                    <p>${item.description}</p>
+                    ${
+                      item.gallery && item.gallery.length > 1
+                        ? `
+                        <div class="product-variant-pills" role="group" aria-label="Ver fotos de ${item.name}">
+                          ${item.gallery
+                            .map(
+                              (v, idx) => `
+                              <button
+                                type="button"
+                                class="variant-pill ${idx === 0 ? 'is-active' : ''}"
+                                data-variant-img="${v.image}"
+                                data-variant-pos="${v.position || 'center center'}"
+                                data-variant-label="${v.label}"
+                                ${v.presetId ? `data-variant-preset="${v.presetId}"` : ''}
+                              >
+                                ${v.label}
+                              </button>
+                            `
+                            )
+                            .join('')}
+                        </div>
+                      `
+                        : ''
+                    }
                   </div>
-                  <p>${item.description}</p>
-                </div>
-                <div class="product-card-actions">
-                  <button
-                    type="button"
-                    class="card-action-btn"
-                    data-add-catalog="${item.id}"
-                    data-item-name="${item.name}"
-                    data-cat-name="${activeCat.name}"
-                  >
-                    + Agregar al pedido
-                  </button>
-                  ${
-                    item.has3D
-                      ? `<button type="button" class="card-action-btn is-accent" data-preview-3d="${item.presetId}" data-product-type="${item.productType}">Ver en 3D</button>`
-                      : ''
-                  }
+                  <div class="product-card-actions">
+                    <button
+                      type="button"
+                      class="card-action-btn"
+                      data-add-catalog="${item.id}"
+                      data-item-name="${item.name}"
+                      data-cat-name="${activeCat.name}"
+                    >
+                      + Agregar al pedido
+                    </button>
+                    ${
+                      item.has3D
+                        ? `<button type="button" class="card-action-btn is-accent" data-preview-3d="${item.presetId}" data-product-type="${item.productType}">Ver en 3D</button>`
+                        : ''
+                    }
+                  </div>
                 </div>
               </article>
             `
@@ -633,6 +685,18 @@ function renderCatalog() {
   `;
 
   showcaseEl.onclick = (e) => {
+    const variantBtn = e.target.closest('.variant-pill');
+    if (variantBtn) {
+      const card = variantBtn.closest('.product-card');
+      const imgEl = card?.querySelector('.product-card-media img');
+      if (imgEl) {
+        imgEl.src = variantBtn.dataset.variantImg;
+        imgEl.style.objectPosition = variantBtn.dataset.variantPos || 'center center';
+      }
+      card?.querySelectorAll('.variant-pill').forEach((b) => b.classList.toggle('is-active', b === variantBtn));
+      return;
+    }
+
     const switchBtn = e.target.closest('[data-switch-cat]');
     if (switchBtn) {
       switchCatalogCategory(switchBtn.dataset.switchCat, true);
@@ -641,15 +705,23 @@ function renderCatalog() {
 
     const previewBtn = e.target.closest('[data-preview-3d]');
     if (previewBtn) {
-      openDessertPreview3D(previewBtn.dataset.productType || 'cucharable', previewBtn.dataset.preview3d);
+      const card = previewBtn.closest('.product-card');
+      const activePreset = card?.querySelector('.variant-pill.is-active')?.dataset.variantPreset;
+      openDessertPreview3D(
+        previewBtn.dataset.productType || 'cucharable',
+        activePreset || previewBtn.dataset.preview3d
+      );
       return;
     }
 
     const addBtn = e.target.closest('[data-add-catalog]');
     if (addBtn) {
+      const card = addBtn.closest('.product-card');
+      const activeVariant = card?.querySelector('.variant-pill.is-active')?.dataset.variantLabel;
+      const variantSuffix = activeVariant && activeVariant !== 'Todas' ? ` (${activeVariant})` : '';
       addItemToOrder({
-        id: `cat-${addBtn.dataset.addCatalog}`,
-        name: addBtn.dataset.itemName,
+        id: `cat-${addBtn.dataset.addCatalog}${variantSuffix ? `-${activeVariant}` : ''}`,
+        name: `${addBtn.dataset.itemName}${variantSuffix}`,
         detail: addBtn.dataset.catName,
       });
     }
@@ -737,7 +809,7 @@ function syncModal3DUI() {
   const meta = getActiveProductMeta();
   document.getElementById('modal-3d-tag').textContent = `${meta.lineLabel} • ${meta.tag}`;
   document.getElementById('modal-3d-title').textContent = meta.title;
-  document.getElementById('modal-3d-weight').textContent = `${meta.grams} g`;
+  document.getElementById('modal-3d-weight').textContent = meta.weightLabel || `${meta.grams} g`;
   document.getElementById('modal-3d-desc').textContent = meta.description;
 
   const cupSwitch = document.getElementById('modal-cup-switch');

@@ -90,6 +90,218 @@ export function getPastryTextures(type, primaryHex, secondaryHex) {
       cCtx.arc(x, y, r, 0, Math.PI * 2);
       cCtx.fill();
     }
+  } else if (type === 'cookie-dough' || type === 'cookie-dough-powdered') {
+    // Realistic baked New York cookie crust: warm butter-caramel mottling, organic baked fissures & golden toasted pores
+    const grad = cCtx.createRadialGradient(size * 0.5, size * 0.5, size * 0.08, size * 0.5, size * 0.5, size * 0.62);
+    grad.addColorStop(0, mixRgb(baseRgb, { r: 255, g: 244, b: 224 }, 0.14));
+    grad.addColorStop(0.65, primaryHex);
+    grad.addColorStop(1, mixRgb(baseRgb, secRgb, 0.55));
+    cCtx.fillStyle = grad;
+    cCtx.fillRect(0, 0, size, size);
+
+    // Soft multi-scale golden baked mottling patches
+    for (let i = 0; i < 420; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const rx = 8 + rand() * 34;
+      const ry = 6 + rand() * 26;
+      const tone = rand();
+      cCtx.fillStyle =
+        tone > 0.45
+          ? mixRgb(baseRgb, secRgb, 0.22 + rand() * 0.58)
+          : mixRgb(baseRgb, { r: 246, g: 224, b: 186 }, 0.18 + rand() * 0.22);
+      cCtx.globalAlpha = 0.26 + rand() * 0.28;
+      cCtx.beginPath();
+      cCtx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+      cCtx.fill();
+
+      const bVal = tone > 0.45 ? Math.floor(72 + rand() * 48) : Math.floor(148 + rand() * 78);
+      bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+      bCtx.globalAlpha = 0.34;
+      bCtx.beginPath();
+      bCtx.ellipse(x, y, rx * 0.85, ry * 0.85, rand() * Math.PI, 0, Math.PI * 2);
+      bCtx.fill();
+    }
+
+    // Organic toasted bakery cracks / fissures across the domed surface
+    for (let i = 0; i < 62; i++) {
+      let cx = rand() * size;
+      let cy = rand() * size;
+      let ang = rand() * Math.PI * 2;
+      const segs = 4 + Math.floor(rand() * 5);
+      const width = 1.6 + rand() * 3.4;
+
+      cCtx.beginPath();
+      bCtx.beginPath();
+      cCtx.moveTo(cx, cy);
+      bCtx.moveTo(cx, cy);
+      for (let s = 0; s < segs; s++) {
+        ang += (rand() - 0.5) * 1.15;
+        cx += Math.cos(ang) * (10 + rand() * 18);
+        cy += Math.sin(ang) * (10 + rand() * 18);
+        cCtx.lineTo(cx, cy);
+        bCtx.lineTo(cx, cy);
+      }
+      cCtx.strokeStyle = mixRgb(secRgb, { r: 42, g: 20, b: 8 }, 0.48);
+      cCtx.lineWidth = width;
+      cCtx.lineCap = 'round';
+      cCtx.globalAlpha = 0.38 + rand() * 0.28;
+      cCtx.stroke();
+
+      bCtx.strokeStyle = '#1d1d1d';
+      bCtx.lineWidth = width * 1.45;
+      bCtx.lineCap = 'round';
+      bCtx.globalAlpha = 0.65;
+      bCtx.stroke();
+    }
+
+    // Fine crispy granulated sugar & baked crumb micro-grain
+    for (let i = 0; i < 2400; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const r = 0.8 + rand() * 2.4;
+      const bright = rand() > 0.52;
+      cCtx.fillStyle = bright
+        ? mixRgb(baseRgb, { r: 255, g: 245, b: 222 }, 0.32)
+        : mixRgb(baseRgb, secRgb, 0.55);
+      cCtx.globalAlpha = 0.32 + rand() * 0.35;
+      cCtx.beginPath();
+      cCtx.arc(x, y, r, 0, Math.PI * 2);
+      cCtx.fill();
+
+      const bv = bright ? Math.floor(175 + rand() * 75) : Math.floor(45 + rand() * 55);
+      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bCtx.globalAlpha = 0.5;
+      bCtx.beginPath();
+      bCtx.arc(x, y, r, 0, Math.PI * 2);
+      bCtx.fill();
+    }
+
+    // Delicate powdered-sugar dusting for Red Velvet & Lemon Pie
+    if (type === 'cookie-dough-powdered') {
+      for (let i = 0; i < 160; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const rx = 6 + rand() * 24;
+        const ry = 5 + rand() * 18;
+        cCtx.fillStyle = '#FCF9F3';
+        cCtx.globalAlpha = 0.08 + rand() * 0.14;
+        cCtx.beginPath();
+        cCtx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+      for (let i = 0; i < 1400; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const r = 0.6 + rand() * 1.9;
+        cCtx.fillStyle = '#FFFFFF';
+        cCtx.globalAlpha = 0.25 + rand() * 0.45;
+        cCtx.beginPath();
+        cCtx.arc(x, y, r, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+    }
+  } else if (type === 'maicena') {
+    // Velvety pale-ivory powdery maicena shortbread cookie (NO dark sponge spots!)
+    cCtx.fillStyle = primaryHex;
+    cCtx.fillRect(0, 0, size, size);
+
+    // Subtle warm vanilla/butter clouding
+    for (let i = 0; i < 220; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const rx = 14 + rand() * 44;
+      const ry = 10 + rand() * 34;
+      cCtx.fillStyle =
+        rand() > 0.48
+          ? mixRgb(baseRgb, secRgb, 0.18 + rand() * 0.25)
+          : mixRgb(baseRgb, { r: 255, g: 252, b: 245 }, 0.28 + rand() * 0.22);
+      cCtx.globalAlpha = 0.22;
+      cCtx.beginPath();
+      cCtx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+      cCtx.fill();
+    }
+
+    // Ultra-fine matte cornstarch powder micro-texture
+    for (let i = 0; i < 3200; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const r = 0.6 + rand() * 1.6;
+      const light = rand() > 0.45;
+      cCtx.fillStyle = light
+        ? mixRgb(baseRgb, { r: 255, g: 254, b: 250 }, 0.45)
+        : mixRgb(baseRgb, secRgb, 0.3);
+      cCtx.globalAlpha = 0.28 + rand() * 0.24;
+      cCtx.beginPath();
+      cCtx.arc(x, y, r, 0, Math.PI * 2);
+      cCtx.fill();
+
+      const bv = light ? Math.floor(136 + rand() * 42) : Math.floor(96 + rand() * 30);
+      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bCtx.globalAlpha = 0.35;
+      bCtx.beginPath();
+      bCtx.arc(x, y, r, 0, Math.PI * 2);
+      bCtx.fill();
+    }
+  } else if (type === 'coconut-rim') {
+    // Dense shredded coconut / pistachio rim coating over rich filling
+    cCtx.fillStyle = primaryHex;
+    cCtx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 2200; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const len = 6 + rand() * 18;
+      const thick = 1.6 + rand() * 3.4;
+      const angle = (rand() - 0.5) * Math.PI;
+      const tone = rand();
+
+      cCtx.save();
+      cCtx.translate(x, y);
+      cCtx.rotate(angle);
+      cCtx.fillStyle =
+        tone > 0.22
+          ? mixRgb(secRgb, { r: 255, g: 253, b: 248 }, 0.35 + rand() * 0.5)
+          : mixRgb(baseRgb, secRgb, 0.45);
+      cCtx.globalAlpha = 0.72 + rand() * 0.25;
+      cCtx.beginPath();
+      cCtx.ellipse(0, 0, len * 0.5, thick * 0.5, 0, 0, Math.PI * 2);
+      cCtx.fill();
+      cCtx.restore();
+
+      const bv = Math.floor(135 + rand() * 115);
+      bCtx.save();
+      bCtx.translate(x, y);
+      bCtx.rotate(angle);
+      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bCtx.globalAlpha = 0.78;
+      bCtx.beginPath();
+      bCtx.ellipse(0, 0, len * 0.5, thick * 0.5, 0, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.restore();
+    }
+  } else if (type === 'kraft') {
+    // Authentic fibrous natural craft paper bowl texture
+    cCtx.fillStyle = primaryHex;
+    cCtx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 1800; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const len = 4 + rand() * 18;
+      const angle = (rand() - 0.5) * 0.4;
+      cCtx.save();
+      cCtx.translate(x, y);
+      cCtx.rotate(angle);
+      cCtx.fillStyle = mixRgb(baseRgb, secRgb, rand());
+      cCtx.globalAlpha = 0.16 + rand() * 0.22;
+      cCtx.fillRect(-len / 2, -0.7, len, 1.4);
+      cCtx.restore();
+
+      const bv = Math.floor(110 + rand() * 38);
+      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bCtx.globalAlpha = 0.3;
+      bCtx.fillRect(x, y, len * 0.6, 1.4);
+    }
   } else if (type === 'crumble') {
     // Coarse crunchy cookie / biscuit crumble
     for (let i = 0; i < 1200; i++) {
