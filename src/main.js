@@ -1092,10 +1092,118 @@ function bindGlobalInteractions() {
   });
 
   document.getElementById('open-order-drawer').addEventListener('click', () => openDrawer());
-  document.getElementById('open-order-from-cta').addEventListener('click', () => openDrawer());
   document.getElementById('b2b-inquiry-btn').addEventListener('click', () => openDrawer('B2B'));
   document.getElementById('close-order-drawer').addEventListener('click', closeDrawer);
   backdrop.addEventListener('click', closeDrawer);
+
+  // ==================== CUSTOM ORDER / CONSULTATION MODAL ====================
+  const customBackdrop = document.getElementById('custom-order-backdrop');
+  const customDialog = document.getElementById('custom-order-dialog');
+  const customForm = document.getElementById('custom-order-form');
+  const customNameInput = document.getElementById('custom-order-name');
+  const customZoneInput = document.getElementById('custom-order-zone');
+  const customMsgInput = document.getElementById('custom-order-message');
+  const includeCartWrap = document.getElementById('custom-include-cart-wrap');
+  const includeCartCheck = document.getElementById('custom-include-cart');
+  const includeCartLabel = document.getElementById('custom-include-cart-label');
+  let customOrderType = 'B2C';
+
+  const openCustomOrderModal = () => {
+    const cartCount = appState.orderItems.reduce((sum, i) => sum + i.qty, 0);
+    if (cartCount > 0) {
+      includeCartWrap.hidden = false;
+      includeCartCheck.checked = true;
+      includeCartLabel.textContent = `Incluir también los ${cartCount} producto${cartCount === 1 ? '' : 's'} de Mi Pedido`;
+    } else {
+      includeCartWrap.hidden = true;
+      includeCartCheck.checked = false;
+    }
+
+    customBackdrop.hidden = false;
+    customDialog.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => customMsgInput?.focus(), 60);
+  };
+
+  const closeCustomOrderModal = () => {
+    if (customDialog.hidden) return;
+    customBackdrop.hidden = true;
+    customDialog.hidden = true;
+    document.body.style.overflow = '';
+  };
+
+  const buildCustomOrderMessage = () => {
+    const name = customNameInput.value.trim();
+    const zone = customZoneInput.value.trim();
+    const message = customMsgInput.value.trim();
+    const greeting = name
+      ? `¡Hola Giby's Cakes! Soy *${name}*.`
+      : "¡Hola Giby's Cakes!";
+    const modeLine =
+      customOrderType === 'B2B'
+        ? 'Te escribo para asesoría sobre un pedido al mayor / aliado comercial en Caracas:'
+        : 'Te escribo para continuar con la asesoría de mi pedido artesanal en Caracas:';
+
+    const lines = [greeting, modeLine];
+    if (message) {
+      lines.push('', `*Mi pedido / consulta:*\n${message}`);
+    }
+    if (includeCartCheck.checked && appState.orderItems.length > 0) {
+      lines.push('', '*Productos agregados desde el catálogo:*');
+      appState.orderItems.forEach((item) => {
+        lines.push(`• ${item.qty}x ${item.name} (${item.detail})`);
+      });
+    }
+    if (zone) {
+      lines.push('', `*Zona / Fecha:* ${zone}`);
+    }
+    return lines.join('\n');
+  };
+
+  document.getElementById('open-order-from-cta').addEventListener('click', openCustomOrderModal);
+  document.getElementById('open-order-from-mobile')?.addEventListener('click', () => {
+    mobileNav.classList.remove('is-open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    openCustomOrderModal();
+  });
+  document.getElementById('close-custom-order').addEventListener('click', closeCustomOrderModal);
+  customBackdrop.addEventListener('click', closeCustomOrderModal);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !customDialog.hidden) {
+      closeCustomOrderModal();
+    }
+  });
+
+  document.querySelectorAll('[data-custom-type]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      customOrderType = btn.dataset.customType;
+      document
+        .querySelectorAll('[data-custom-type]')
+        .forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  });
+
+  customForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!customMsgInput.value.trim() && !(includeCartCheck.checked && appState.orderItems.length > 0)) {
+      customMsgInput.focus();
+      showToast('Escribe tu pedido o consulta antes de enviar');
+      return;
+    }
+    const msg = buildCustomOrderMessage();
+    window.open(`${BRAND.whatsappBaseUrl}${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    closeCustomOrderModal();
+  });
+
+  document.getElementById('copy-custom-order-btn').addEventListener('click', async () => {
+    const msg = buildCustomOrderMessage();
+    try {
+      await navigator.clipboard.writeText(msg);
+      showToast('Mensaje copiado — listo para pegar en WhatsApp o Instagram');
+    } catch {
+      showToast('No se pudo copiar automáticamente; usa el botón de WhatsApp');
+    }
+  });
 
   document.querySelectorAll('.type-pill').forEach((btn) => {
     btn.addEventListener('click', () => {

@@ -284,6 +284,11 @@ body.has-3d-modal #scene-canvas {
   color: var(--chocolate);
 }
 
+.mobile-nav .btn-primary {
+  color: var(--crema);
+  width: 100%;
+}
+
 /* ==================== BUTTONS ==================== */
 .btn {
   display: inline-flex;
@@ -2452,6 +2457,151 @@ h3 {
 .modal-3d-footer .btn {
   padding: 0.72rem 0.9rem;
   font-size: 0.84rem;
+}
+
+/* ==================== CUSTOM ORDER / CONSULTATION MODAL ==================== */
+.custom-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 24, 13, 0.56);
+  backdrop-filter: blur(6px);
+  z-index: 95;
+}
+
+.custom-modal-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(540px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  background: var(--crema);
+  border: 1.5px solid var(--lino);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.6rem 1.6rem;
+  box-shadow: 0 26px 60px rgba(43, 24, 13, 0.32);
+  z-index: 96;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: modalPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.custom-modal-dialog[hidden],
+.custom-modal-backdrop[hidden] {
+  display: none;
+}
+
+.custom-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.custom-modal-header .section-kicker {
+  margin-bottom: 0.2rem;
+  font-size: 0.72rem;
+}
+
+.custom-modal-header h3 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.custom-modal-intro {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--chocolate-muted);
+  line-height: 1.5;
+}
+
+.custom-order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.custom-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.custom-field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--chocolate);
+  margin-bottom: 0.38rem;
+}
+
+.custom-field input,
+.custom-field textarea {
+  width: 100%;
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--lino);
+  background: #fffdf9;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--cafe);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-field input:focus,
+.custom-field textarea:focus {
+  outline: none;
+  border-color: var(--caramelo);
+  box-shadow: 0 0 0 3px rgba(155, 106, 67, 0.16);
+}
+
+.custom-field textarea {
+  resize: vertical;
+  min-height: 108px;
+}
+
+.custom-cart-check {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--almendra);
+  border: 1px solid var(--lino);
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--chocolate);
+  cursor: pointer;
+}
+
+.custom-cart-check[hidden] {
+  display: none;
+}
+
+.custom-cart-check input {
+  accent-color: var(--chocolate);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.custom-modal-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 600px) {
+  .custom-modal-dialog {
+    padding: 1.25rem 1.2rem 1.35rem;
+  }
+
+  .custom-field-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Floating Back-to-Top Button */

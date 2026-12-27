@@ -9,7 +9,7 @@ export const BRAND = {
   instagramHandle: "@gibyscakes",
   instagramUrl: "https://www.instagram.com/gibyscakes/",
   tiktokUrl: "https://www.tiktok.com/@gibyscakes",
-  whatsappBaseUrl: "https://wa.me/?text=",
+  whatsappBaseUrl: "https://wa.me/584241042389?text=",
   ctaTitle: "¿Antojo de algo hecho con cuidado real o buscas postres artesanales para tu negocio?",
   ctaSubtitle: "Escríbenos y hagamos tu pedido a la medida.",
 };

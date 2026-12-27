@@ -78,7 +78,7 @@
         <a href="#galeria">Fotos Reales @gibyscakes</a>
         <a href="#historia">Nuestra Historia</a>
         <a href="#aliados">Guía de Pedidos y B2B</a>
-        <a href="#contacto" class="btn btn-primary">Hacer mi pedido</a>
+        <button type="button" class="btn btn-primary" id="open-order-from-mobile">Armar mensaje de pedido</button>
       </div>
     </header>
 
@@ -682,6 +682,71 @@
         <button type="button" class="btn btn-primary" id="modal-add-order">+ Agregar al pedido</button>
         <button type="button" class="btn btn-outline" id="modal-whatsapp-btn">Pedir por WhatsApp</button>
       </div>
+    </div>
+
+    <!-- ==================== CUSTOM ORDER / CONSULTATION MODAL (WHATSAPP) ==================== -->
+    <div class="custom-modal-backdrop" id="custom-order-backdrop" hidden></div>
+    <div
+      class="custom-modal-dialog"
+      id="custom-order-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="custom-order-title"
+      hidden
+    >
+      <div class="custom-modal-header">
+        <div>
+          <span class="section-kicker">Asesoría Personalizada • WhatsApp</span>
+          <h3 id="custom-order-title">Arma tu mensaje de pedido</h3>
+        </div>
+        <button type="button" class="drawer-close" id="close-custom-order" aria-label="Cerrar ventana">✕</button>
+      </div>
+
+      <p class="custom-modal-intro">
+        Escríbenos los detalles de tu antojo, celebración o pedido para tu negocio y continuamos la asesoría directo por WhatsApp.
+      </p>
+
+      <div class="order-type-switch" id="custom-order-type-switch">
+        <button type="button" class="type-pill is-active" data-custom-type="B2C">Antojo personal (Detal)</button>
+        <button type="button" class="type-pill" data-custom-type="B2B">Aliado comercial (Mayor)</button>
+      </div>
+
+      <form class="custom-order-form" id="custom-order-form">
+        <div class="custom-field-row">
+          <div class="custom-field">
+            <label for="custom-order-name">Tu nombre (opcional)</label>
+            <input type="text" id="custom-order-name" placeholder="Ej: María" autocomplete="name" />
+          </div>
+          <div class="custom-field">
+            <label for="custom-order-zone">Zona / Fecha en Caracas (opcional)</label>
+            <input type="text" id="custom-order-zone" placeholder="Ej: Chacao, este sábado" />
+          </div>
+        </div>
+
+        <div class="custom-field">
+          <label for="custom-order-message">Escribe tu pedido o consulta *</label>
+          <textarea
+            id="custom-order-message"
+            rows="4"
+            required
+            placeholder="Ej: Hola, quisiera cotizar un Pound Cake Marmolado con Dulce de Leche, un set de 7 alfajores y 2 cucharables..."
+          ></textarea>
+        </div>
+
+        <label class="custom-cart-check" id="custom-include-cart-wrap" hidden>
+          <input type="checkbox" id="custom-include-cart" checked />
+          <span id="custom-include-cart-label">Incluir también los productos de Mi Pedido</span>
+        </label>
+
+        <div class="custom-modal-footer">
+          <button type="submit" class="btn btn-primary btn-block">
+            Enviar por WhatsApp y continuar asesoría
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="copy-custom-order-btn">
+            Copiar mensaje
+          </button>
+        </div>
+      </form>
     </div>
 
     <!-- Floating Back-to-Top Button -->
