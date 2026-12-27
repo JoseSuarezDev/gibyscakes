@@ -280,6 +280,44 @@ export function getPastryTextures(type, primaryHex, secondaryHex) {
       bCtx.fill();
       bCtx.restore();
     }
+  } else if (type === 'marble') {
+    // Rich artisan marbled vanilla & dark chocolate pound cake swirl texture
+    cCtx.fillStyle = primaryHex;
+    cCtx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 18; i++) {
+      const yBase = (i / 18) * size;
+      cCtx.beginPath();
+      cCtx.moveTo(0, yBase);
+      for (let x = 0; x <= size; x += 24) {
+        const wave = Math.sin(x * 0.025 + i * 1.1) * 34 + Math.cos(x * 0.055 - i * 0.7) * 16;
+        cCtx.lineTo(x, yBase + wave);
+      }
+      cCtx.strokeStyle = mixRgb(secRgb, { r: 34, g: 16, b: 8 }, 0.32 * rand());
+      cCtx.lineWidth = 14 + rand() * 24;
+      cCtx.lineCap = 'round';
+      cCtx.globalAlpha = 0.75 + rand() * 0.22;
+      cCtx.stroke();
+    }
+
+    // Soft cake crumb pores
+    for (let i = 0; i < 1200; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const r = 1 + rand() * 3.5;
+      cCtx.fillStyle = rand() > 0.5 ? mixRgb(baseRgb, { r: 255, g: 242, b: 215 }, 0.2) : mixRgb(secRgb, { r: 24, g: 10, b: 4 }, 0.4);
+      cCtx.globalAlpha = 0.24;
+      cCtx.beginPath();
+      cCtx.arc(x, y, r, 0, Math.PI * 2);
+      cCtx.fill();
+
+      const bv = Math.floor(85 + rand() * 90);
+      bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bCtx.globalAlpha = 0.45;
+      bCtx.beginPath();
+      bCtx.arc(x, y, r, 0, Math.PI * 2);
+      bCtx.fill();
+    }
   } else if (type === 'kraft') {
     // Authentic fibrous natural craft paper bowl texture
     cCtx.fillStyle = primaryHex;

@@ -6,7 +6,7 @@ import {
   CREAMS,
   CUP_STYLES,
   GALLETA_PRESETS,
-  MARQUESA_PRESETS,
+  POUND_CAKE_PRESETS,
   TOPPINGS,
 } from '../data/catalog.js';
 import {
@@ -285,15 +285,29 @@ function createMaicenaShellGeometry(radius = 0.98, height = 0.34) {
   ];
   const geo = new THREE.LatheGeometry(pts, 72);
   const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const topTint = new THREE.Color('#FFFDF8');
+  const edgeTint = new THREE.Color('#DEC196');
+  const tmpCol = new THREE.Color();
+
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
     const a = Math.atan2(z, x);
+    const rNorm = Math.min(1, Math.sqrt(x * x + z * z) / radius);
     // Ultra-subtle artisan hand-cut warmth (0.8%)
     const w = 1 + 0.008 * Math.sin(a * 3 + 0.4) + 0.005 * Math.cos(a * 5 - 0.8);
     pos.setXYZ(i, x * w, y, z * w);
+
+    // Soft toasted golden-beige rim & bottom shading so maicena cookies have crisp 3D contrast
+    const rimShade = clamp(Math.pow(rNorm, 1.8) * 0.75 + (1 - y / Math.max(0.01, height)) * 0.35, 0, 1);
+    tmpCol.copy(topTint).lerp(edgeTint, rimShade);
+    colors[i * 3] = tmpCol.r;
+    colors[i * 3 + 1] = tmpCol.g;
+    colors[i * 3 + 2] = tmpCol.b;
   }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
   return geo;
 }
@@ -350,32 +364,113 @@ function createMiniAlfajorGroup(cookieMat, fillingMat, coconutRimMat, scale = 1)
 }
 
 /**
- * Rounded-square prism geometry for boutique artisanal Marquesa layers.
+ * Sculpted fluted round Bundt Pound Cake geometry (23 cm Molde Redondo).
  */
-function createRoundedSquareLayerGeometry(size = 1.48, height = 0.16, cornerR = 0.16) {
-  const half = size / 2;
-  const r = cornerR;
-  const shape = new THREE.Shape();
-  shape.moveTo(-half + r, -half);
-  shape.lineTo(half - r, -half);
-  shape.quadraticCurveTo(half, -half, half, -half + r);
-  shape.lineTo(half, half - r);
-  shape.quadraticCurveTo(half, half, half - r, half);
-  shape.lineTo(-half + r, half);
-  shape.quadraticCurveTo(-half, half, -half, half - r);
-  shape.lineTo(-half, -half + r);
-  shape.quadraticCurveTo(-half, -half, -half + r, -half);
+function createFlutedBundtGeometry(outerR = 1.04, innerR = 0.28, height = 0.86, flutes = 14) {
+  const pts = [
+    new THREE.Vector2(innerR + 0.04, 0.0),
+    new THREE.Vector2(outerR * 0.96, 0.0),
+    new THREE.Vector2(outerR * 1.02, height * 0.14),
+    new THREE.Vector2(outerR * 0.98, height * 0.45),
+    new THREE.Vector2(outerR * 0.86, height * 0.78),
+    new THREE.Vector2(outerR * 0.68, height * 0.96),
+    new THREE.Vector2((outerR + innerR) * 0.48, height * 1.0),
+    new THREE.Vector2(innerR + 0.18, height * 0.94),
+    new THREE.Vector2(innerR + 0.04, height * 0.72),
+    new THREE.Vector2(innerR, height * 0.15),
+    new THREE.Vector2(innerR + 0.04, 0.0),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 84);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const r = Math.sqrt(x * x + z * z);
+    const a = Math.atan2(z, x);
+    if (r > innerR + 0.12) {
+      const hFactor = Math.sin(clamp(y / height, 0, 1) * Math.PI);
+      const fluteWave = 1 + 0.068 * Math.cos(a * flutes) * (0.45 + 0.55 * hFactor);
+      pos.setX(i, x * fluteWave);
+      pos.setZ(i, z * fluteWave);
+    }
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: height,
-    bevelEnabled: true,
-    bevelSegments: 4,
-    steps: 1,
-    bevelSize: 0.025,
-    bevelThickness: 0.025,
-  });
-  geo.rotateX(-Math.PI / 2);
-  geo.translate(0, -height * 0.5, 0);
+/**
+ * Glossy pouring glaze cap draped organically down the flutes of a round Bundt Pound Cake.
+ */
+function createBundtGlazeGeometry(outerR = 1.06, innerR = 0.3, height = 0.86, flutes = 14) {
+  const pts = [
+    new THREE.Vector2(innerR + 0.08, height * 0.76),
+    new THREE.Vector2(innerR + 0.18, height * 0.96),
+    new THREE.Vector2((outerR + innerR) * 0.48, height * 1.025),
+    new THREE.Vector2(outerR * 0.7, height * 0.985),
+    new THREE.Vector2(outerR * 0.89, height * 0.8),
+    new THREE.Vector2(outerR * 0.99, height * 0.56),
+    new THREE.Vector2(outerR * 1.01, height * 0.44),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 84);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const r = Math.sqrt(x * x + z * z);
+    const a = Math.atan2(z, x);
+    const hFactor = Math.sin(clamp(y / height, 0, 1) * Math.PI);
+    const fluteWave = 1 + 0.072 * Math.cos(a * flutes) * (0.45 + 0.55 * hFactor);
+    // Natural uneven glaze drips along the lower skirt
+    const dripWeight = clamp((height * 0.65 - y) / (height * 0.25), 0, 1);
+    const dripDrop = dripWeight * (0.14 * Math.sin(a * flutes + 0.4) + 0.08 * Math.cos(a * 7 - 0.5));
+    pos.setXYZ(i, x * fluteWave, y - Math.max(0, dripDrop), z * fluteWave);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Artisan rectangular loaf Pound Cake geometry (23 cm Molde Rectangular) with domed baked crown & gentle center crack.
+ */
+function createLoafPoundCakeGeometry(length = 1.72, width = 0.94, height = 0.84) {
+  const geo = new THREE.BoxGeometry(length, height, width, 36, 18, 22);
+  const pos = geo.attributes.position;
+  const halfL = length / 2;
+  const halfW = width / 2;
+  const halfH = height / 2;
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    const nx = x / halfL; // -1..1
+    const ny = (y + halfH) / height; // 0..1
+    const nz = z / halfW; // -1..1
+
+    // Slight trapezoidal loaf-pan taper (narrower at bottom, fuller at top)
+    const taper = 0.88 + 0.14 * ny;
+    x *= taper;
+    z *= taper;
+
+    // Rounded pillowed baked dome on top + authentic subtle center split line along X
+    if (ny > 0.55) {
+      const domeT = (ny - 0.55) / 0.45;
+      const domeArc = Math.cos(nz * Math.PI * 0.48) * Math.cos(nx * Math.PI * 0.35);
+      const centerSplit = Math.exp(-Math.pow(nz * 5.2, 2)) * 0.055 * (1 - Math.abs(nx) * 0.65);
+      y += domeT * (0.22 * domeArc - centerSplit);
+    }
+
+    // Softly round vertical corners
+    const cornerPull = 1 - 0.055 * Math.pow(nx * nz, 2);
+    x *= cornerPull;
+    z *= cornerPull;
+
+    pos.setXYZ(i, x, y + halfH, z);
+  }
+  geo.computeVertexNormals();
   return geo;
 }
 
@@ -385,14 +480,16 @@ export class DessertCupScene {
     this.anchors = anchors;
 
     this.state = {
-      productType: 'cucharable', // 'cucharable' | 'galleta' | 'alfajor' | 'marquesa'
+      productType: 'cucharable', // 'cucharable' | 'galleta' | 'alfajor' | 'pound-cake'
       cup: '10oz',
       base: 'chocolate-matilda',
       cream: 'trufa-sedosa',
       topping: 'trufa-cacao',
       galletaId: 'ny-clasica',
       alfajorId: 'alfajor-clasico',
-      marquesaId: 'chocoavellana',
+      poundCakeId: 'pound-marmolado',
+      poundCakeMold: 'round',
+      poundCakeTopping: 'dulce-de-leche',
       manualExplode: false,
     };
 
@@ -512,8 +609,8 @@ export class DessertCupScene {
     this.cucharableRoot = new THREE.Group();
     this.galletaRoot = new THREE.Group();
     this.alfajorRoot = new THREE.Group();
-    this.marquesaRoot = new THREE.Group();
-    this.productPivot.add(this.cucharableRoot, this.galletaRoot, this.alfajorRoot, this.marquesaRoot);
+    this.poundCakeRoot = new THREE.Group();
+    this.productPivot.add(this.cucharableRoot, this.galletaRoot, this.alfajorRoot, this.poundCakeRoot);
 
     // Cucharable layer groups
     this.groups = {
@@ -546,14 +643,14 @@ export class DessertCupScene {
     };
     Object.values(this.alfajorLayers).forEach((g) => this.alfajorRoot.add(g));
 
-    // Marquesa layer groups
-    this.marquesaLayers = {
-      plate: new THREE.Group(),
-      layers: [],
+    // Pound Cake layer groups
+    this.poundCakeLayers = {
+      board: new THREE.Group(),
+      cake: new THREE.Group(),
       glaze: new THREE.Group(),
       garnish: new THREE.Group(),
     };
-    this.marquesaRoot.add(this.marquesaLayers.plate, this.marquesaLayers.glaze, this.marquesaLayers.garnish);
+    Object.values(this.poundCakeLayers).forEach((g) => this.poundCakeRoot.add(g));
 
     this.petMaterial = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
@@ -1414,21 +1511,22 @@ export class DessertCupScene {
   buildAlfajorModel(preset) {
     Object.values(this.alfajorLayers).forEach((g) => this.clearGroup(g));
 
-    // Authentic powdery pale-ivory maicena shortbread texture (NO dark cake dots!)
+    // Authentic warm creamy-butter maicena shortbread texture with crisp 3D edge contrast
     const maicenaTex = getPastryTextures('maicena', preset.cookieColor, preset.cookieSecondary);
     const cookieMat = new THREE.MeshStandardMaterial({
       map: maicenaTex.map,
       bumpMap: maicenaTex.bumpMap,
-      bumpScale: 0.014,
-      roughness: 0.96,
+      bumpScale: 0.022,
+      roughness: 0.92,
       metalness: 0.0,
+      vertexColors: true,
     });
 
     const fillingMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(preset.fillingColor),
-      roughness: 0.22,
-      clearcoat: 0.72,
-      clearcoatRoughness: 0.16,
+      roughness: 0.18,
+      clearcoat: 0.76,
+      clearcoatRoughness: 0.14,
     });
 
     const rimColorHex =
@@ -1436,7 +1534,7 @@ export class DessertCupScene {
         ? '#8CA262'
         : preset.rimType === 'cocoa'
           ? '#4D2816'
-          : '#FAF4E8';
+          : '#F2E7D3';
     const rimTex = getPastryTextures('coconut-rim', preset.fillingColor, rimColorHex);
     rimTex.map.repeat.set(3, 1);
     rimTex.bumpMap.repeat.set(3, 1);
@@ -1447,45 +1545,86 @@ export class DessertCupScene {
       roughness: 0.84,
     });
 
-    // -------- VASO DOMO DE ALFAJORES (Modeled directly on ALFAJORES TRADICIONALES 2.jpeg!) --------
+    // -------- VASO DOMO DE ALFAJORES (Crystal-clear PET silhouette + Giby's Sticker + 7 Alfajores!) --------
     if (preset.style === 'cup-stack') {
-      // Crystal-clear PET cup + Giby's Cakes die-cut circular sticker on front
-      const cupPoints = [
-        new THREE.Vector2(0.0, -0.82),
-        new THREE.Vector2(0.56, -0.82),
-        new THREE.Vector2(0.66, -0.66),
-        new THREE.Vector2(0.92, 0.76),
-        new THREE.Vector2(0.98, 0.81),
-        new THREE.Vector2(0.95, 0.85),
-        new THREE.Vector2(0.89, 0.78),
-        new THREE.Vector2(0.64, -0.65),
-        new THREE.Vector2(0.54, -0.78),
-        new THREE.Vector2(0.0, -0.78),
-      ];
-      const cupMesh = new THREE.Mesh(new THREE.LatheGeometry(cupPoints, 64), this.petMaterial);
+      // Slightly warm-tinted high-clarity PET material so the cup & dome edges clearly stand out against cream!
+      const cupPetMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe8d9c5,
+        transparent: true,
+        opacity: 0.24,
+        roughness: 0.07,
+        metalness: 0.04,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        envMapIntensity: 2.0,
+        depthWrite: false,
+      });
+      const cupRimMat = new THREE.MeshPhysicalMaterial({
+        color: 0xc9b296,
+        transparent: true,
+        opacity: 0.62,
+        roughness: 0.12,
+        metalness: 0.05,
+        clearcoat: 1.0,
+        envMapIntensity: 1.8,
+        depthWrite: false,
+      });
+
+      const profile = [new THREE.Vector2(0.0, -0.82)];
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const y = lerp(-0.82, 0.82, i / steps);
+        profile.push(new THREE.Vector2(cupRadiusAtY(y), y));
+      }
+      profile.push(new THREE.Vector2(1.01, 0.83), new THREE.Vector2(1.02, 0.86), new THREE.Vector2(0.95, 0.87));
+
+      const cupMesh = new THREE.Mesh(new THREE.LatheGeometry(profile, 64), cupPetMat);
+      cupMesh.renderOrder = 10;
       this.alfajorLayers.bottomCookie.add(cupMesh);
 
-      const stickerArc = 0.73;
+      const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.022, 14, 64), cupRimMat);
+      rimMesh.rotation.x = Math.PI / 2;
+      rimMesh.position.y = 0.85;
+      rimMesh.renderOrder = 11;
+      this.alfajorLayers.bottomCookie.add(rimMesh);
+
+      const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.018, 10, 48), cupRimMat);
+      baseRing.rotation.x = Math.PI / 2;
+      baseRing.position.y = -0.78;
+      baseRing.renderOrder = 11;
+      this.alfajorLayers.bottomCookie.add(baseRing);
+
+      // Official Giby's Cakes circular die-cut sticker mounted cleanly on the front wall (renderOrder 14!)
+      const stickerCenterY = -0.04;
+      const stickerH = 0.76;
+      const rTop = cupRadiusAtY(stickerCenterY + stickerH * 0.5) + 0.016;
+      const rBot = cupRadiusAtY(stickerCenterY - stickerH * 0.5) + 0.016;
+      const rMid = (rTop + rBot) * 0.5;
+      const thetaLength = stickerH / rMid;
+
       const stickerGeo = new THREE.CylinderGeometry(
-        0.84,
-        0.74,
-        0.58,
-        32,
+        rTop,
+        rBot,
+        stickerH,
+        40,
         1,
         true,
-        -stickerArc / 2,
-        stickerArc
+        -thetaLength * 0.5,
+        thetaLength
       );
       const cupSticker = new THREE.Mesh(
         stickerGeo,
         new THREE.MeshStandardMaterial({
           map: this.stickerTexture,
           transparent: true,
-          alphaTest: 0.08,
-          roughness: 0.36,
+          alphaTest: 0.12,
+          roughness: 0.42,
+          metalness: 0.0,
+          side: THREE.FrontSide,
         })
       );
-      cupSticker.position.y = -0.02;
+      cupSticker.position.y = stickerCenterY;
+      cupSticker.renderOrder = 14;
       this.alfajorLayers.bottomCookie.add(cupSticker);
 
       // 7 plump mini alfajores stacked naturally inside the PET cup
@@ -1496,7 +1635,7 @@ export class DessertCupScene {
         { pos: [-0.28, 0.14, -0.14], rot: [0.25, 0.7, 0.78], sc: 0.98 },
         { pos: [0.28, 0.16, 0.16], rot: [-0.35, -0.4, -0.72], sc: 0.98 },
         { pos: [-0.04, 0.56, 0.06], rot: [0.18, 0.5, -0.14], sc: 1.02 },
-        { pos: [0.04, 1.02, -0.04], rot: [0.06, -0.3, 0.08], sc: 1.0 },
+        { pos: [0.04, 1.0, -0.04], rot: [0.06, -0.3, 0.08], sc: 0.98 },
       ];
       stackSpecs.forEach((s) => {
         const mini = createMiniAlfajorGroup(cookieMat, fillingMat, coconutRimMat, s.sc);
@@ -1505,17 +1644,30 @@ export class DessertCupScene {
         this.alfajorLayers.filling.add(mini);
       });
 
-      // Crystal-clear PET dome lid capping the stacked alfajores
-      const domePts = [
-        new THREE.Vector2(0.99, 0.8),
-        new THREE.Vector2(0.96, 0.86),
-        new THREE.Vector2(0.88, 1.1),
-        new THREE.Vector2(0.68, 1.38),
-        new THREE.Vector2(0.36, 1.56),
-        new THREE.Vector2(0.0, 1.62),
-      ];
-      const domeLid = new THREE.Mesh(new THREE.LatheGeometry(domePts, 56), this.petMaterial);
-      this.alfajorLayers.topCookie.add(domeLid);
+      // Crystal-clear PET dome lid with crisp structural collar, flange & apex ring!
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.995, 0.026, 14, 64), cupRimMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 0.87;
+      collar.renderOrder = 15;
+
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(1.03, 1.03, 0.045, 64, 1, true), cupRimMat);
+      flange.position.y = 0.855;
+      flange.renderOrder = 15;
+
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.96, 52, 24, 0, Math.PI * 2, 0, Math.PI * 0.46),
+        cupPetMat
+      );
+      dome.position.y = 0.86;
+      dome.scale.set(1, 0.68, 1);
+      dome.renderOrder = 15;
+
+      const apexRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.014, 10, 40), cupRimMat);
+      apexRing.rotation.x = Math.PI / 2;
+      apexRing.position.y = 1.48;
+      apexRing.renderOrder = 16;
+
+      this.alfajorLayers.topCookie.add(collar, flange, dome, apexRing);
       return;
     }
 
@@ -1569,7 +1721,7 @@ export class DessertCupScene {
         ? [new THREE.Color('#7C9154'), new THREE.Color('#99B06B'), new THREE.Color('#5F733D'), new THREE.Color('#C4AF72')]
         : preset.rimType === 'cocoa'
           ? [new THREE.Color('#3B1B0D'), new THREE.Color('#592E18'), new THREE.Color('#2A1107'), new THREE.Color('#704026')]
-          : [new THREE.Color('#FFFFFF'), new THREE.Color('#FCF8F0'), new THREE.Color('#F5ECDC'), new THREE.Color('#FFFDF8')];
+          : [new THREE.Color('#F7EFE0'), new THREE.Color('#EFE2CC'), new THREE.Color('#FFFDF8'), new THREE.Color('#E6D5B8')];
 
     const dummy = new THREE.Object3D();
     for (let i = 0; i < wispCount; i++) {
@@ -1604,132 +1756,231 @@ export class DessertCupScene {
     this.alfajorLayers.rimFlakes.add(instancedWisps);
   }
 
-  // ==================== MODEL 4: MARQUESA ARTESANAL EN CAPAS ====================
-  buildMarquesaModel(preset) {
-    this.clearGroup(this.marquesaLayers.plate);
-    this.clearGroup(this.marquesaLayers.glaze);
-    this.clearGroup(this.marquesaLayers.garnish);
-    this.marquesaLayers.layers.forEach((g) => this.marquesaRoot.remove(g));
-    this.marquesaLayers.layers = [];
+  // ==================== MODEL 4: POUND CAKES ARTESANALES (4 SABORES x 2 MOLDES x 3 TOPPINGS) ====================
+  buildPoundCakeModel(preset, moldOverride, toppingOverride) {
+    Object.values(this.poundCakeLayers).forEach((g) => this.clearGroup(g));
 
-    // Warm stoneware boutique plate under the marquesa
-    const plate = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.36, 1.15, 0.09, 48),
-      new THREE.MeshStandardMaterial({ color: 0xf4ebdc, roughness: 0.38 })
-    );
-    plate.position.y = -0.66;
-    this.marquesaLayers.plate.add(plate);
+    const mold = moldOverride || preset.mold || 'round';
+    const toppingStyle = toppingOverride || preset.toppingStyle || 'dulce-de-leche';
+    const isRound = mold === 'round';
+    const baseY = -0.52;
 
-    const biscuitTex = getPastryTextures('crumble', preset.biscuitColor, '#b88547');
-    const biscuitMat = new THREE.MeshStandardMaterial({
-      map: biscuitTex.map,
-      bumpMap: biscuitTex.bumpMap,
-      bumpScale: 0.03,
-      roughness: 0.82,
+    // Boutique golden cake board (round gold disc or rectangular gold board)
+    const goldBoardMat = new THREE.MeshStandardMaterial({
+      color: 0xd4a957,
+      roughness: 0.34,
+      metalness: 0.45,
+    });
+    const board = isRound
+      ? new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.24, 0.055, 48), goldBoardMat)
+      : new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.055, 1.24), goldBoardMat);
+    board.position.y = baseY - 0.03;
+    this.poundCakeLayers.board.add(board);
+
+    // Rich artisan Pound Cake texture matching the exact chosen flavor
+    const cakeTex = getPastryTextures(preset.textureType || 'sponge', preset.cakeColor, preset.cakeSecondary);
+    cakeTex.map.repeat.set(2, 1.5);
+    cakeTex.bumpMap.repeat.set(2, 1.5);
+    const cakeMat = new THREE.MeshStandardMaterial({
+      map: cakeTex.map,
+      bumpMap: cakeTex.bumpMap,
+      bumpScale: 0.028,
+      roughness: 0.86,
     });
 
-    const creamTex = getPastryTextures('cream', preset.creamColor, preset.glazeColor);
-    const creamMat = new THREE.MeshPhysicalMaterial({
-      map: creamTex.map,
-      bumpMap: creamTex.bumpMap,
-      bumpScale: 0.015,
-      roughness: 0.25,
-      clearcoat: 0.45,
-    });
-
-    // 6 alternating layers of softened María biscuit + dense silky cream
-    const specs = [
-      { y: -0.52, h: 0.13, mat: biscuitMat, size: 1.44 },
-      { y: -0.35, h: 0.17, mat: creamMat, size: 1.47 },
-      { y: -0.17, h: 0.13, mat: biscuitMat, size: 1.44 },
-      { y: 0.0, h: 0.17, mat: creamMat, size: 1.47 },
-      { y: 0.18, h: 0.13, mat: biscuitMat, size: 1.44 },
-      { y: 0.35, h: 0.16, mat: creamMat, size: 1.47 },
-    ];
-
-    specs.forEach((s) => {
-      const g = new THREE.Group();
-      const mesh = new THREE.Mesh(createRoundedSquareLayerGeometry(s.size, s.h, 0.14), s.mat);
-      mesh.position.y = s.y;
-      g.add(mesh);
-      this.marquesaRoot.add(g);
-      this.marquesaLayers.layers.push(g);
-    });
-
-    // Glossy top glaze cap
+    // Glaze material driven dynamically by the chosen topping (Glaseado de Limón, Dulce de Leche, or Brigadeiros)
+    const glazeColorHex =
+      toppingStyle === 'lemon-glaze'
+        ? '#FBF8F1'
+        : toppingStyle === 'brigadeiros'
+          ? '#2B1208'
+          : '#B46224';
     const glazeMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(preset.glazeColor),
-      roughness: 0.12,
-      clearcoat: 0.96,
+      color: new THREE.Color(glazeColorHex),
+      roughness: toppingStyle === 'lemon-glaze' ? 0.16 : 0.12,
+      clearcoat: 0.94,
       clearcoatRoughness: 0.08,
     });
-    const glazeTop = new THREE.Mesh(createRoundedSquareLayerGeometry(1.5, 0.1, 0.16), glazeMat);
-    glazeTop.position.y = 0.5;
-    this.marquesaLayers.glaze.add(glazeTop);
 
-    // Flavor-specific 3D garnish on top of the Marquesa
-    const topY = 0.56;
-    if (preset.garnish === 'hazelnut') {
-      const nutMat = new THREE.MeshStandardMaterial({ color: 0xc99254, roughness: 0.48 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0x6b3e1f, roughness: 0.65 });
-      const nutPos = [
-        [-0.22, 0.08, 0.16],
-        [0.18, 0.08, 0.12],
-        [0.02, 0.08, -0.2],
-        [-0.28, 0.08, -0.18],
-        [0.26, 0.08, -0.14],
-      ];
-      nutPos.forEach(([x, y, z], i) => {
-        const nut = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), i % 2 === 0 ? nutMat : skinMat);
-        nut.position.set(x, topY + y, z);
-        nut.scale.set(1.1, 0.78, 0.95);
-        this.marquesaLayers.garnish.add(nut);
+    const addLemonGarnish = () => {
+      const zestMat = new THREE.MeshStandardMaterial({ color: 0xe8c638, roughness: 0.38 });
+      const zestGeo = new THREE.CapsuleGeometry(0.012, 0.055, 4, 6);
+      const rindMat = new THREE.MeshStandardMaterial({ color: 0xe6bf2e, roughness: 0.3 });
+      const pulpMat = new THREE.MeshPhysicalMaterial({ color: 0xfae892, roughness: 0.16, clearcoat: 0.85 });
+
+      if (isRound) {
+        for (let i = 0; i < 40; i++) {
+          const a = (i / 40) * Math.PI * 2 + (i % 3) * 0.08;
+          const r = 0.52 + (i % 4) * 0.085;
+          const zMesh = new THREE.Mesh(zestGeo, zestMat);
+          zMesh.position.set(Math.cos(a) * r, baseY + 0.89 - Math.abs(r - 0.62) * 0.25, Math.sin(a) * r);
+          zMesh.rotation.set(Math.PI / 2 + (i % 3) * 0.2, a, i * 0.6);
+          this.poundCakeLayers.garnish.add(zMesh);
+        }
+        for (let s = 0; s < 2; s++) {
+          const sl = new THREE.Group();
+          sl.add(
+            new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.036, 20, 1, false, 0, Math.PI), rindMat),
+            new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.04, 20, 1, false, 0, Math.PI), pulpMat)
+          );
+          const ang = s * 0.65 - 0.2;
+          sl.position.set(Math.cos(ang) * 0.64, baseY + 0.95, Math.sin(ang) * 0.64);
+          sl.rotation.set(0.42, ang + 0.8, 0.25);
+          this.poundCakeLayers.garnish.add(sl);
+        }
+      } else {
+        for (let i = 0; i < 34; i++) {
+          const lx = -0.68 + (i / 33) * 1.36;
+          const lz = Math.sin(i * 2.1) * 0.22;
+          const zMesh = new THREE.Mesh(zestGeo, zestMat);
+          zMesh.position.set(lx, baseY + 1.0 - Math.abs(lz) * 0.22, lz);
+          zMesh.rotation.set(Math.PI / 2, i * 0.8, 0.2);
+          this.poundCakeLayers.garnish.add(zMesh);
+        }
+        for (let s = 0; s < 3; s++) {
+          const sl = new THREE.Group();
+          sl.add(
+            new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.036, 20, 1, false, 0, Math.PI), rindMat),
+            new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 20, 1, false, 0, Math.PI), pulpMat)
+          );
+          sl.position.set(-0.42 + s * 0.42, baseY + 1.05, 0.02);
+          sl.rotation.set(0.45, 0.35 + s * 0.3, 0.18);
+          this.poundCakeLayers.garnish.add(sl);
+        }
+      }
+    };
+
+    const addBrigadeirosGarnish = () => {
+      const brigMat = new THREE.MeshPhysicalMaterial({
+        color: 0x261007,
+        roughness: 0.16,
+        clearcoat: 0.88,
       });
-    } else if (preset.garnish === 'samba') {
-      // Piped chocolate cream rosettes + pink crispy strawberry crunch bits!
-      const crunchMat = new THREE.MeshStandardMaterial({ color: 0xd96678, roughness: 0.68 });
-      for (let i = 0; i < 4; i++) {
-        const x = (i % 2 === 0 ? -1 : 1) * 0.34;
-        const z = (i < 2 ? -1 : 1) * 0.34;
-        const sw = new THREE.Mesh(this.swirlGeo, creamMat);
-        sw.position.set(x, topY, z);
-        sw.scale.set(0.45, 0.52, 0.45);
-        this.marquesaLayers.garnish.add(sw);
-      }
-      const crumbGeo = new THREE.DodecahedronGeometry(0.048, 0);
-      for (let i = 0; i < 28; i++) {
-        const a = i * 2.4;
-        const d = Math.sqrt(i / 28) * 0.52;
-        const bit = new THREE.Mesh(crumbGeo, crunchMat);
-        bit.position.set(Math.cos(a) * d, topY + 0.04, Math.sin(a) * d);
-        bit.rotation.set(i, i * 0.7, 0);
-        this.marquesaLayers.garnish.add(bit);
-      }
-    } else if (preset.garnish === 'peanut') {
-      const peanutMat = new THREE.MeshStandardMaterial({ color: 0xd9a762, roughness: 0.56 });
-      const pGeo = new THREE.CapsuleGeometry(0.055, 0.07, 6, 10);
-      for (let i = 0; i < 22; i++) {
-        const a = i * 2.39996;
-        const d = 0.06 + Math.sqrt(i / 22) * 0.56;
-        const p = new THREE.Mesh(pGeo, peanutMat);
-        p.position.set(Math.cos(a) * d, topY + 0.05, Math.sin(a) * d);
-        p.rotation.set(Math.PI / 2, a, i * 0.4);
-        this.marquesaLayers.garnish.add(p);
-      }
-    } else {
-      // Lemon marquesa: chantilly cloud + candied lemon slice
-      const chantilly = new THREE.MeshPhysicalMaterial({ color: 0xfffaf3, roughness: 0.28, clearcoat: 0.3 });
-      const cloud = createWhippedCloudGroup(chantilly, 0, 0.85);
-      cloud.position.y = topY;
-      this.marquesaLayers.garnish.add(cloud);
+      const sprinkleMat = new THREE.MeshStandardMaterial({ color: 0x4b2412, roughness: 0.42 });
+      const sprinkleGeo = new THREE.CapsuleGeometry(0.01, 0.032, 4, 5);
+      const count = isRound ? 6 : 5;
 
-      const slice = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.24, 0.04, 24),
-        new THREE.MeshPhysicalMaterial({ color: 0xe6c343, roughness: 0.18, clearcoat: 0.8 })
-      );
-      slice.position.set(0.08, topY + 0.24, 0.04);
-      slice.rotation.set(0.45, 0.2, 0.85);
-      this.marquesaLayers.garnish.add(slice);
+      for (let b = 0; b < count; b++) {
+        let bx;
+        let by;
+        let bz;
+        if (isRound) {
+          const a = (b / count) * Math.PI * 2;
+          bx = Math.cos(a) * 0.64;
+          by = baseY + 0.96;
+          bz = Math.sin(a) * 0.64;
+        } else {
+          bx = -0.56 + b * 0.28;
+          by = baseY + 1.04;
+          bz = (b % 2 === 0 ? -1 : 1) * 0.06;
+        }
+
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 14), brigMat);
+        ball.position.set(bx, by, bz);
+        this.poundCakeLayers.garnish.add(ball);
+
+        for (let sp = 0; sp < 10; sp++) {
+          const sa = sp * 2.39996;
+          const sy = 0.025 + (sp % 3) * 0.036;
+          const sr = Math.sqrt(Math.max(0.01, 0.123 * 0.123 - sy * sy));
+          const spr = new THREE.Mesh(sprinkleGeo, sprinkleMat);
+          spr.position.set(bx + Math.cos(sa) * sr, by + sy, bz + Math.sin(sa) * sr);
+          spr.rotation.set(sp * 0.7, sa, sp * 0.5);
+          this.poundCakeLayers.garnish.add(spr);
+        }
+      }
+    };
+
+    const addDulceDeLecheGarnish = () => {
+      const ddlSwirlMat = new THREE.MeshPhysicalMaterial({
+        color: 0x9b4d18,
+        roughness: 0.14,
+        clearcoat: 0.92,
+      });
+      const count = isRound ? 7 : 5;
+      for (let i = 0; i < count; i++) {
+        const sw = new THREE.Mesh(this.swirlGeo, ddlSwirlMat);
+        if (isRound) {
+          const a = (i / count) * Math.PI * 2;
+          sw.position.set(Math.cos(a) * 0.64, baseY + 0.86, Math.sin(a) * 0.64);
+          sw.scale.set(0.32, 0.42, 0.32);
+        } else {
+          sw.position.set(-0.56 + i * 0.28, baseY + 0.94, (i % 2 === 0 ? -1 : 1) * 0.05);
+          sw.scale.set(0.34, 0.44, 0.34);
+        }
+        this.poundCakeLayers.garnish.add(sw);
+      }
+
+      // Subtle fresh carrot shreds when Zanahoria is selected with Dulce de Leche!
+      if (preset.id === 'pound-zanahoria') {
+        const carrotMat = new THREE.MeshStandardMaterial({ color: 0xe66f1f, roughness: 0.52 });
+        const shredGeo = new THREE.CapsuleGeometry(0.012, 0.07, 4, 6);
+        for (let c = 0; c < 24; c++) {
+          const shred = new THREE.Mesh(shredGeo, carrotMat);
+          if (isRound) {
+            const a = (c / 24) * Math.PI * 2;
+            const r = 0.54 + (c % 3) * 0.08;
+            shred.position.set(Math.cos(a) * r, baseY + 0.9, Math.sin(a) * r);
+          } else {
+            const cx = -0.66 + (c / 23) * 1.32;
+            const cz = Math.sin(c * 2.2) * 0.22;
+            shred.position.set(cx, baseY + 0.99 - Math.abs(cz) * 0.2, cz);
+          }
+          shred.rotation.set(Math.PI / 2, c * 0.9, 0.25);
+          this.poundCakeLayers.garnish.add(shred);
+        }
+      }
+    };
+
+    if (isRound) {
+      // 23 cm Fluted Bundt Round Pound Cake
+      const bundt = new THREE.Mesh(createFlutedBundtGeometry(1.04, 0.28, 0.86, 14), cakeMat);
+      bundt.position.y = baseY;
+      bundt.castShadow = true;
+      bundt.receiveShadow = true;
+      this.poundCakeLayers.cake.add(bundt);
+
+      // Glossy poured glaze draped organically over the crown & flutes
+      const glazeMesh = new THREE.Mesh(createBundtGlazeGeometry(1.055, 0.3, 0.86, 14), glazeMat);
+      glazeMesh.position.y = baseY;
+      this.poundCakeLayers.glaze.add(glazeMesh);
+    } else {
+      // 23 cm Artisan Rectangular Loaf Pound Cake
+      const loaf = new THREE.Mesh(createLoafPoundCakeGeometry(1.72, 0.94, 0.82), cakeMat);
+      loaf.position.y = baseY;
+      loaf.castShadow = true;
+      loaf.receiveShadow = true;
+      this.poundCakeLayers.cake.add(loaf);
+
+      if (toppingStyle === 'lemon-glaze') {
+        // Thick glossy white lemon icing blanket dripping down the loaf sides!
+        const icingCap = new THREE.Mesh(createLoafPoundCakeGeometry(1.66, 0.92, 0.22), glazeMat);
+        icingCap.position.y = baseY + 0.72;
+        this.poundCakeLayers.glaze.add(icingCap);
+      }
+
+      // Glossy drizzle ribbons cascading across the top and sides of the rectangular loaf
+      const ribbonCount = 11;
+      for (let i = 0; i < ribbonCount; i++) {
+        const xOff = -0.72 + (i / (ribbonCount - 1)) * 1.44;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(xOff - 0.04, baseY + 0.54, -0.47),
+          new THREE.Vector3(xOff, baseY + 0.88, -0.26),
+          new THREE.Vector3(xOff + 0.02, baseY + 0.99, 0.0),
+          new THREE.Vector3(xOff + 0.04, baseY + 0.88, 0.26),
+          new THREE.Vector3(xOff + 0.06, baseY + 0.54, 0.47),
+        ]);
+        const drizzle = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.036, 10, false), glazeMat);
+        this.poundCakeLayers.glaze.add(drizzle);
+      }
+    }
+
+    if (toppingStyle === 'lemon-glaze') {
+      addLemonGarnish();
+    } else if (toppingStyle === 'brigadeiros') {
+      addBrigadeirosGarnish();
+    } else {
+      addDulceDeLecheGarnish();
     }
   }
 
@@ -1802,7 +2053,7 @@ export class DessertCupScene {
     this.cucharableRoot.visible = type === 'cucharable';
     this.galletaRoot.visible = type === 'galleta';
     this.alfajorRoot.visible = type === 'alfajor';
-    this.marquesaRoot.visible = type === 'marquesa';
+    this.poundCakeRoot.visible = type === 'pound-cake';
 
     if (animateBounce && prev.productType !== type) {
       this.layerBounce.productPop = 0.42;
@@ -1858,9 +2109,9 @@ export class DessertCupScene {
       this.buildAlfajorModel(preset);
       this.targetHeightScale = 1.0;
       if (animateBounce) this.layerBounce.productPop = 0.36;
-    } else if (type === 'marquesa') {
-      const preset = MARQUESA_PRESETS.find((m) => m.id === this.state.marquesaId) || MARQUESA_PRESETS[0];
-      this.buildMarquesaModel(preset);
+    } else if (type === 'pound-cake') {
+      const preset = POUND_CAKE_PRESETS.find((m) => m.id === this.state.poundCakeId) || POUND_CAKE_PRESETS[0];
+      this.buildPoundCakeModel(preset, this.state.poundCakeMold, this.state.poundCakeTopping);
       this.targetHeightScale = 1.0;
       if (animateBounce) this.layerBounce.productPop = 0.36;
     }
@@ -2108,10 +2359,11 @@ export class DessertCupScene {
     this.userRotY = lerp(this.userRotY, this.targetUserRotY, 1 - Math.exp(-10 * dt));
     this.userRotX = lerp(this.userRotX, this.targetUserRotX, 1 - Math.exp(-10 * dt));
 
-    const gentleSway =
-      this.state.productType === 'cucharable'
-        ? Math.sin(elapsed * 0.65) * 0.22
-        : elapsed * 0.32;
+    const hasFrontSticker =
+      this.state.productType === 'cucharable' ||
+      (this.state.productType === 'alfajor' && this.state.alfajorId === 'alfajor-vaso') ||
+      (this.state.productType === 'galleta' && this.state.galletaId === 'cookie-bites');
+    const gentleSway = hasFrontSticker ? Math.sin(elapsed * 0.65) * 0.22 : elapsed * 0.32;
     this.productPivot.rotation.y = target.rotY + gentleSway + this.userRotY + this.pointerNormX * 0.16;
     this.productPivot.rotation.x = target.tiltX + this.userRotX + this.pointerNormY * 0.06;
 
@@ -2138,13 +2390,11 @@ export class DessertCupScene {
       const rimSpread = 1 + 0.26 * ex;
       this.alfajorLayers.rimFlakes.scale.set(rimSpread, 1, rimSpread);
       this.alfajorLayers.topCookie.position.y = 0.62 * ex;
-    } else if (this.state.productType === 'marquesa') {
-      this.marquesaLayers.plate.position.y = -0.42 * ex;
-      this.marquesaLayers.layers.forEach((layerGroup, idx) => {
-        layerGroup.position.y = (idx - 2.4) * 0.2 * ex;
-      });
-      this.marquesaLayers.glaze.position.y = 0.78 * ex;
-      this.marquesaLayers.garnish.position.y = 1.05 * ex;
+    } else if (this.state.productType === 'pound-cake') {
+      this.poundCakeLayers.board.position.y = -0.45 * ex;
+      this.poundCakeLayers.cake.position.y = 0.0 * ex;
+      this.poundCakeLayers.glaze.position.y = 0.56 * ex;
+      this.poundCakeLayers.garnish.position.y = 0.94 * ex;
     }
 
     this.shadowPlane.position.y = -0.96 - 0.28 * ex;

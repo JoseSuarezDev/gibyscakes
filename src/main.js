@@ -10,8 +10,10 @@ import {
   DIFFERENTIALS,
   GALLETA_PRESETS,
   HERO_SHOWCASE_LINES,
-  MARQUESA_PRESETS,
   ORDER_GUIDE,
+  POUND_CAKE_PRESETS,
+  POUND_CAKE_TOPPING_LABELS,
+  POUND_CAKE_TOPPING_MAP,
   REAL_FEED_GALLERY,
   TOPPINGS,
   VALUES,
@@ -20,7 +22,7 @@ import { DessertCupScene } from './three/DessertCupScene.js';
 
 // ==================== APPLICATION STATE ====================
 const appState = {
-  productType: 'galleta', // Start balanced on Galleta NY; users can switch across all 4 lines right in Hero!
+  productType: 'alfajor', // Starts on the first alphabetical line: Alfajores -> Cucharables -> Galletas NY -> Pound Cakes
   cucharableMode: 'preset', // 'preset' | 'custom'
   activePresetId: 'matilda',
   cup: '10oz',
@@ -29,7 +31,9 @@ const appState = {
   topping: 'trufa-cacao',
   galletaId: 'ny-clasica',
   alfajorId: 'alfajor-clasico',
-  marquesaId: 'chocoavellana',
+  poundCakeId: 'pound-marmolado',
+  poundCakeMold: 'round',
+  poundCakeTopping: 'dulce-de-leche',
   exploded: false,
   activeCatalogId: 'galletas', // Catalog opens directly on Galletas y Alfajores, with all 4 lines visible!
   orderType: 'B2C',
@@ -82,26 +86,30 @@ function getActiveProductMeta() {
       packaging: p.packaging,
       detail: p.packaging,
       summaryHtml: `
-        <span><strong>Línea:</strong> Alfajores de Maicena (35 g aprox. c/u)</span>
-        <span><strong>Presentaciones:</strong> Vaso Domo 7 uds • Bandeja 15 uds • Bandeja Mini 30 uds</span>
+        <span><strong>Línea:</strong> Alfajores de Maicena (Relleno de dulce de leche)</span>
+        <span><strong>Estándar (4 cm):</strong> Set 4, 7 o 15 uds</span>
+        <span><strong>Mini (2 cm):</strong> Set 10 o 15 uds</span>
       `,
     };
   }
 
-  if (appState.productType === 'marquesa') {
-    const p = MARQUESA_PRESETS.find((m) => m.id === appState.marquesaId) || MARQUESA_PRESETS[0];
+  if (appState.productType === 'pound-cake') {
+    const p = POUND_CAKE_PRESETS.find((m) => m.id === appState.poundCakeId) || POUND_CAKE_PRESETS[0];
+    const moldLabel = appState.poundCakeMold === 'rectangular' ? 'Molde Rectangular 23 cm' : 'Molde Redondo 23 cm';
+    const toppingLabel = POUND_CAKE_TOPPING_LABELS[appState.poundCakeTopping] || 'Dulce de Leche';
     return {
-      lineLabel: 'Marquesas Artesanales',
+      lineLabel: 'Pound Cakes • 23 cm',
       title: p.name,
-      tag: p.tag,
+      tag: `${moldLabel} • ${toppingLabel}`,
       grams: p.grams,
+      weightLabel: '23 cm',
       description: p.description,
-      packaging: p.packaging,
-      detail: `${p.packaging} (${p.grams} g)`,
+      packaging: `${moldLabel} • Topping: ${toppingLabel}`,
+      detail: `${moldLabel} • Topping: ${toppingLabel}`,
       summaryHtml: `
-        <span><strong>Línea:</strong> Marquesas (4 Sabores)</span>
-        <span><strong>Formato:</strong> ${p.packaging}</span>
-        <span><strong>Porción:</strong> ${p.grams} g de capas de galleta y crema</span>
+        <span><strong>Línea:</strong> Pound Cakes (23 cm)</span>
+        <span><strong>Molde:</strong> ${moldLabel}</span>
+        <span><strong>Topping:</strong> ${toppingLabel}</span>
       `,
     };
   }
@@ -122,8 +130,8 @@ function getActiveProductMeta() {
     packaging: cupCfg.label,
     detail:
       appState.cucharableMode === 'preset'
-        ? `Cucharable • ${cupCfg.label} (${grams} g)`
-        : `${cupCfg.label} • ${BASES[appState.base].name} + ${CREAMS[appState.cream].name} + ${TOPPINGS[appState.topping].name}`,
+        ? `Cucharable • Vaso PET 10 oz • ${grams} g`
+        : `Vaso PET 10 oz • ${grams} g • ${BASES[appState.base].name} + ${CREAMS[appState.cream].name} + ${TOPPINGS[appState.topping].name}`,
     summaryHtml: `
       <span><strong>Envase:</strong> ${cupCfg.label}</span>
       <span><strong>Base:</strong> ${BASES[appState.base].name}</span>
@@ -171,20 +179,20 @@ const BEAT_COPY_BY_TYPE = {
   alfajor: [
     { pct: 25, title: '01 · Tapa Inferior de Maicena', sub: 'Masa delicada que se deshace al paladar' },
     { pct: 60, title: '02 · Dulce de Leche al Gramo', sub: 'Relleno generoso y sedoso en proporción exacta' },
-    { pct: 85, title: '03 · Coco Rallado Fresco', sub: 'Borde artesanal o pistacho tostado picado' },
-    { pct: 100, title: '04 · Sets Boutique & B2B', sub: 'Disponibles al detal y en sets para comercios' },
+    { pct: 85, title: '03 · Coco Rallado Fresco', sub: 'Borde artesanal de coco rallado sobre dulce de leche' },
+    { pct: 100, title: '04 · Estándar 4 cm & Mini 2 cm', sub: 'Sets de 4, 7, 10 y 15 unidades para detal y B2B' },
   ],
-  marquesa: [
-    { pct: 25, title: '01 · Galleta Suave en Capas', sub: 'Base de galleta suavemente embebida' },
-    { pct: 60, title: '02 · Cremas Untuosas', sub: 'Avellanas tostadas, cacao, maní o crema cítrica' },
-    { pct: 85, title: '03 · Glaseado & Toppings', sub: 'Avellanas, fresa crocante Samba o limón natural' },
-    { pct: 100, title: '04 · Presentación Boutique', sub: 'Porción individual o formato para compartir' },
+  'pound-cake': [
+    { pct: 25, title: '01 · Base & Molde 23 cm', sub: 'Disponible en molde redondo o rectangular de 23 cm' },
+    { pct: 60, title: '02 · Bizcocho Artesanal', sub: 'Marmolado, Limón, Chocolate o Zanahoria horneado al gramo' },
+    { pct: 85, title: '03 · Cobertura & Toppings', sub: 'Glaseado de Limón, Dulce de Leche o Brigadeiros' },
+    { pct: 100, title: '04 · Listo para Compartir', sub: 'Presentación boutique ideal para mesa, café o regalo' },
   ],
   cucharable: [
     { pct: 25, title: '01 · Base & Bizcocho', sub: 'Miga húmeda o base crocante horneada al gramo' },
     { pct: 60, title: '02 · Cremas Artesanales', sub: 'Doble capa mangueada con precisión al gramo' },
     { pct: 85, title: '03 · Ganache & Toppings', sub: 'Chantilly, crocante, pistachos, Oreo o fruta' },
-    { pct: 100, title: '04 · Empaque PET Cristalino', sub: 'Vasos 9 oz, 10 oz tapa diamante y 12 oz domo' },
+    { pct: 100, title: '04 · Empaque PET Cristalino', sub: 'Envase único de 10 oz (250 g) con tapa segura' },
   ],
 };
 
@@ -221,7 +229,9 @@ function syncUIWithState(animate3D = true) {
       topping: appState.topping,
       galletaId: appState.galletaId,
       alfajorId: appState.alfajorId,
-      marquesaId: appState.marquesaId,
+      poundCakeId: appState.poundCakeId,
+      poundCakeMold: appState.poundCakeMold,
+      poundCakeTopping: appState.poundCakeTopping,
     },
     animate3D
   );
@@ -281,7 +291,7 @@ function syncUIWithState(animate3D = true) {
   });
 }
 
-function selectProductVariant(productType, presetId, animate3D = true) {
+function selectProductVariant(productType, presetId, animate3D = true, options = {}) {
   appState.productType = productType;
 
   if (productType === 'cucharable') {
@@ -296,8 +306,11 @@ function selectProductVariant(productType, presetId, animate3D = true) {
     appState.galletaId = presetId || GALLETA_PRESETS[0].id;
   } else if (productType === 'alfajor') {
     appState.alfajorId = presetId || ALFAJOR_PRESETS[0].id;
-  } else if (productType === 'marquesa') {
-    appState.marquesaId = presetId || MARQUESA_PRESETS[0].id;
+  } else if (productType === 'pound-cake') {
+    const preset = POUND_CAKE_PRESETS.find((p) => p.id === presetId) || POUND_CAKE_PRESETS[0];
+    appState.poundCakeId = preset.id;
+    appState.poundCakeMold = options.mold || preset.mold || 'round';
+    appState.poundCakeTopping = options.topping || preset.toppingStyle || 'dulce-de-leche';
   }
 
   syncUIWithState(animate3D);
@@ -305,12 +318,9 @@ function selectProductVariant(productType, presetId, animate3D = true) {
 
 // ==================== RENDER HERO 4-LINE SWITCHER ====================
 function renderHeroShowcaseBar() {
-  const orderedLines = [
-    HERO_SHOWCASE_LINES[1], // Galletas NY
-    HERO_SHOWCASE_LINES[2], // Alfajores
-    HERO_SHOWCASE_LINES[3], // Marquesas
-    HERO_SHOWCASE_LINES[0], // Cucharables
-  ];
+  const orderedLines = [...HERO_SHOWCASE_LINES].sort((a, b) =>
+    a.label.localeCompare(b.label, 'es')
+  );
 
   const heroContainer = document.getElementById('hero-quick-flavors');
   heroContainer.innerHTML = orderedLines
@@ -364,9 +374,9 @@ function renderActivePresetGrid() {
   } else if (appState.productType === 'alfajor') {
     list = ALFAJOR_PRESETS;
     activeId = appState.alfajorId;
-  } else if (appState.productType === 'marquesa') {
-    list = MARQUESA_PRESETS;
-    activeId = appState.marquesaId;
+  } else if (appState.productType === 'pound-cake') {
+    list = POUND_CAKE_PRESETS;
+    activeId = appState.poundCakeId;
   } else {
     list = CUCHARABLES_PRESETS;
     activeId = appState.cucharableMode === 'preset' ? appState.activePresetId : '';
@@ -489,14 +499,14 @@ function renderBuilderControls() {
   // Randomize across all 4 product lines!
   document.getElementById('randomize-cup-btn').addEventListener('click', () => {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const types = ['galleta', 'alfajor', 'marquesa', 'cucharable'];
+    const types = ['galleta', 'alfajor', 'pound-cake', 'cucharable'];
     const chosenType = pick(types);
     if (chosenType === 'galleta') {
       selectProductVariant('galleta', pick(GALLETA_PRESETS).id, true);
     } else if (chosenType === 'alfajor') {
       selectProductVariant('alfajor', pick(ALFAJOR_PRESETS).id, true);
-    } else if (chosenType === 'marquesa') {
-      selectProductVariant('marquesa', pick(MARQUESA_PRESETS).id, true);
+    } else if (chosenType === 'pound-cake') {
+      selectProductVariant('pound-cake', pick(POUND_CAKE_PRESETS).id, true);
     } else {
       selectProductVariant('cucharable', pick(CUCHARABLES_PRESETS).id, true);
     }
@@ -592,11 +602,31 @@ function renderCatalog() {
       </div>
 
       <div>
+        ${
+          activeCat.highlightsBar
+            ? `
+            <div class="catalog-highlights-bar">
+              <div class="highlights-row">
+                <span class="highlights-label">Formatos disponibles:</span>
+                <strong>${activeCat.highlightsBar.formats}</strong>
+              </div>
+              <div class="highlights-row">
+                <span class="highlights-label">Toppings a elegir:</span>
+                <div class="highlights-chips">
+                  ${activeCat.highlightsBar.toppings
+                    .map((t) => `<span class="highlight-chip">${t}</span>`)
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          `
+            : ''
+        }
         <div class="catalog-items-grid">
           ${activeCat.items
             .map(
               (item) => `
-              <article class="product-card ${item.image ? 'has-media' : ''} ${item.portrait ? 'is-portrait-media' : ''} ${item.wide ? 'is-wide' : ''}" data-card-id="${item.id}">
+              <article class="product-card ${item.image ? 'has-media' : ''} ${item.portrait ? 'is-portrait-media' : ''} ${item.wide ? 'is-wide' : ''} ${item.wideBanner ? 'is-wide-banner' : ''}" data-card-id="${item.id}">
                 ${
                   item.image
                     ? `
@@ -640,7 +670,28 @@ function renderCatalog() {
                             .join('')}
                         </div>
                       `
-                        : ''
+                        : item.options && item.options.length > 0
+                          ? `
+                          <div class="product-options-block">
+                            ${item.optionsLabel ? `<span class="product-options-label">${item.optionsLabel}</span>` : ''}
+                            <div class="product-variant-pills" role="group" aria-label="Elegir topping para ${item.name}">
+                              ${item.options
+                                .map(
+                                  (opt, idx) => `
+                                  <button
+                                    type="button"
+                                    class="variant-pill ${idx === 0 ? 'is-active' : ''}"
+                                    data-variant-label="${opt.label}"
+                                  >
+                                    ${opt.label}
+                                  </button>
+                                `
+                                )
+                                .join('')}
+                            </div>
+                          </div>
+                        `
+                          : ''
                     }
                   </div>
                   <div class="product-card-actions">
@@ -689,7 +740,7 @@ function renderCatalog() {
     if (variantBtn) {
       const card = variantBtn.closest('.product-card');
       const imgEl = card?.querySelector('.product-card-media img');
-      if (imgEl) {
+      if (imgEl && variantBtn.dataset.variantImg) {
         imgEl.src = variantBtn.dataset.variantImg;
         imgEl.style.objectPosition = variantBtn.dataset.variantPos || 'center center';
       }
@@ -706,11 +757,15 @@ function renderCatalog() {
     const previewBtn = e.target.closest('[data-preview-3d]');
     if (previewBtn) {
       const card = previewBtn.closest('.product-card');
-      const activePreset = card?.querySelector('.variant-pill.is-active')?.dataset.variantPreset;
-      openDessertPreview3D(
-        previewBtn.dataset.productType || 'cucharable',
-        activePreset || previewBtn.dataset.preview3d
-      );
+      const activePill = card?.querySelector('.variant-pill.is-active');
+      const activePreset = activePill?.dataset.variantPreset;
+      const activeLabel = activePill?.dataset.variantLabel;
+      const prodType = previewBtn.dataset.productType || 'cucharable';
+      const opts = {};
+      if (prodType === 'pound-cake' && activeLabel && POUND_CAKE_TOPPING_MAP[activeLabel]) {
+        opts.topping = POUND_CAKE_TOPPING_MAP[activeLabel];
+      }
+      openDessertPreview3D(prodType, activePreset || previewBtn.getAttribute('data-preview-3d'), opts);
       return;
     }
 
@@ -753,7 +808,7 @@ function renderRealFeedGallery() {
   grid.addEventListener('click', (e) => {
     const btn3d = e.target.closest('[data-feed-3d]');
     if (btn3d) {
-      openDessertPreview3D(btn3d.dataset.productType || 'cucharable', btn3d.dataset.feed3d);
+      openDessertPreview3D(btn3d.dataset.productType || 'cucharable', btn3d.getAttribute('data-feed-3d'));
       return;
     }
 
@@ -815,23 +870,25 @@ function syncModal3DUI() {
   const cupSwitch = document.getElementById('modal-cup-switch');
   if (appState.productType === 'cucharable') {
     cupSwitch.hidden = false;
-    cupSwitch.innerHTML = Object.values(CUP_STYLES)
-      .map(
-        (c) => `
-        <button type="button" class="modal-cup-btn ${c.id === appState.cup ? 'is-active' : ''}" data-modal-cup="${c.id}">
-          ${c.id}
-        </button>
-      `
-      )
-      .join('');
+    cupSwitch.innerHTML = `<span class="modal-cup-btn is-active" aria-label="Envase disponible">Envase 10 oz</span>`;
+  } else if (appState.productType === 'pound-cake') {
+    cupSwitch.hidden = false;
+    cupSwitch.innerHTML = `
+      <button type="button" class="modal-cup-btn ${appState.poundCakeMold === 'round' ? 'is-active' : ''}" data-modal-mold="round">Redondo</button>
+      <button type="button" class="modal-cup-btn ${appState.poundCakeMold === 'rectangular' ? 'is-active' : ''}" data-modal-mold="rectangular">Rectangular</button>
+      <span class="modal-switch-sep" aria-hidden="true">•</span>
+      <button type="button" class="modal-cup-btn ${appState.poundCakeTopping === 'lemon-glaze' ? 'is-active' : ''}" data-modal-topping="lemon-glaze">Limón</button>
+      <button type="button" class="modal-cup-btn ${appState.poundCakeTopping === 'dulce-de-leche' ? 'is-active' : ''}" data-modal-topping="dulce-de-leche">Dulce de Leche</button>
+      <button type="button" class="modal-cup-btn ${appState.poundCakeTopping === 'brigadeiros' ? 'is-active' : ''}" data-modal-topping="brigadeiros">Brigadeiros</button>
+    `;
   } else {
     cupSwitch.hidden = true;
     cupSwitch.innerHTML = '';
   }
 }
 
-function openModal3D(productType, presetId) {
-  selectProductVariant(productType, presetId, true);
+function openModal3D(productType, presetId, options = {}) {
+  selectProductVariant(productType, presetId, true, options);
   modalExploded = false;
   const expBtn = document.getElementById('modal-explode-btn');
   expBtn.setAttribute('aria-pressed', 'false');
@@ -852,14 +909,8 @@ function closeModal3D() {
   scene3D.setModalOpen(false);
 }
 
-function openDessertPreview3D(productType, presetId) {
-  if (window.matchMedia('(max-width: 1040px)').matches) {
-    openModal3D(productType, presetId);
-  } else {
-    selectProductVariant(productType, presetId, true);
-    scrollToBuilder3D();
-    showToast('Producto cargado en el Taller 3D');
-  }
+function openDessertPreview3D(productType, presetId, options = {}) {
+  openModal3D(productType, presetId, options);
 }
 
 function bindModal3DEvents() {
@@ -881,11 +932,28 @@ function bindModal3DEvents() {
   });
 
   document.getElementById('modal-cup-switch').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-modal-cup]');
-    if (!btn) return;
-    appState.cup = btn.dataset.modalCup;
-    syncUIWithState(true);
-    syncModal3DUI();
+    const cupBtn = e.target.closest('[data-modal-cup]');
+    if (cupBtn) {
+      appState.cup = cupBtn.dataset.modalCup;
+      syncUIWithState(true);
+      syncModal3DUI();
+      return;
+    }
+
+    const moldBtn = e.target.closest('[data-modal-mold]');
+    if (moldBtn) {
+      appState.poundCakeMold = moldBtn.dataset.modalMold;
+      syncUIWithState(true);
+      syncModal3DUI();
+      return;
+    }
+
+    const topBtn = e.target.closest('[data-modal-topping]');
+    if (topBtn) {
+      appState.poundCakeTopping = topBtn.dataset.modalTopping;
+      syncUIWithState(true);
+      syncModal3DUI();
+    }
   });
 
   document.getElementById('modal-add-order').addEventListener('click', () => {
@@ -1071,6 +1139,40 @@ function bindGlobalInteractions() {
   });
 
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Live Caracas store hours indicator (9:00 am – 6:00 pm, America/Caracas)
+  const updateStoreStatus = () => {
+    const dot = document.getElementById('store-status-dot');
+    const text = document.getElementById('store-status-text');
+    const pill = document.getElementById('store-status-pill');
+    if (!dot || !text || !pill) return;
+
+    let caracasHour;
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Caracas',
+        hour: '2-digit',
+        hour12: false,
+      }).formatToParts(new Date());
+      caracasHour = Number(parts.find((p) => p.type === 'hour')?.value ?? new Date().getHours());
+    } catch {
+      caracasHour = new Date().getHours();
+    }
+    if (caracasHour === 24) caracasHour = 0;
+
+    const isOpen = caracasHour >= 9 && caracasHour < 18;
+    dot.classList.toggle('is-open', isOpen);
+    dot.classList.toggle('is-closed', !isOpen);
+    text.textContent = 'Caracas, Venezuela';
+    pill.setAttribute(
+      'title',
+      isOpen
+        ? 'Tienda abierta ahora • Horario: 9:00 am – 6:00 pm (hora de Caracas)'
+        : 'Fuera de horario • Atención de 9:00 am a 6:00 pm (hora de Caracas)'
+    );
+  };
+  updateStoreStatus();
+  setInterval(updateStoreStatus, 60000);
 }
 
 // ==================== BOOTSTRAP ====================

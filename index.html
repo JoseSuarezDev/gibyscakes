@@ -6,7 +6,7 @@
     <title>Giby's Cakes — Repostería Artesanal Formulada al Gramo | Caracas</title>
     <meta
       name="description"
-      content="Repostería artesanal formulada al gramo con productos frescos y de calidad en Caracas. Galletas estilo New York, alfajores de maicena, marquesas, cucharables y pedidos B2B."
+      content="Repostería artesanal formulada al gramo con productos frescos y de calidad en Caracas. Galletas estilo New York, alfajores de maicena, pound cakes, cucharables y pedidos B2B."
     />
     <meta name="theme-color" content="#FBF6EE" />
 
@@ -87,17 +87,17 @@
       <section class="hero" id="inicio">
         <div class="container hero-grid">
           <div class="hero-copy">
-            <div class="eyebrow-pill">
-              <span class="eyebrow-dot"></span>
-              <span>Caracas, Venezuela</span>
+            <div class="eyebrow-pill" id="store-status-pill" title="Horario de atención: 9:00 am – 6:00 pm (hora de Caracas)">
+              <span class="eyebrow-dot" id="store-status-dot" aria-hidden="true"></span>
+              <span id="store-status-text">Caracas, Venezuela</span>
             </div>
 
             <h1 class="hero-title">
-              Repostería artesanal <em>formulada al gramo</em>, 100% calidad.
+              Repostería artesanal de autor, <em>medida al gramo</em>.
             </h1>
 
             <p class="hero-subtitle">
-              Galletas estilo New York, alfajores de maicena, marquesas y postres en vaso elaborados con precisión, frescura y presentación boutique en Caracas.
+              Texturas firmes, sabor constante y empaque listo para regalar o compartir. Pide directo por aquí antes de que se agote.
             </p>
 
             <div class="hero-cta-row">
@@ -107,7 +107,6 @@
                   <path d="M5 12h14M13 5l7 7-7 7" />
                 </svg>
               </a>
-              <a href="#taller" class="btn btn-outline btn-lg">Ver Taller 3D</a>
             </div>
 
             <div class="hero-trust-strip">
@@ -139,8 +138,8 @@
               <div class="stage-halo"></div>
 
               <div class="stage-top-meta">
-                <span class="stage-pill" id="hero-flavor-pill">Galleta NY Chispas B y N</span>
-                <span class="stage-weight-tag" id="hero-weight-pill">145 g</span>
+                <span class="stage-pill" id="hero-flavor-pill">Alfajor Tradicional (4 cm)</span>
+                <span class="stage-weight-tag" id="hero-weight-pill">4 cm • 35 g aprox.</span>
               </div>
 
               <div class="stage-hint">
@@ -151,7 +150,7 @@
 
             <!-- 4-Line Equal Product Switcher right below the Hero 3D Stage -->
             <div class="hero-quick-flavors" id="hero-quick-flavors" aria-label="Explorar líneas de producto en 3D">
-              <!-- Populated by main.js: Galletas NY, Alfajores, Marquesas, Cucharables -->
+              <!-- Populated by main.js: Galletas NY, Alfajores, Pound Cakes, Cucharables -->
             </div>
           </div>
         </div>
@@ -168,7 +167,7 @@
           <div class="section-header">
             <div>
               <span class="section-kicker">Catálogo Oficial</span>
-              <h2>Galletas, alfajores, marquesas, cucharables y tortas.</h2>
+              <h2>Galletas, alfajores, pound cakes, cucharables y tortas.</h2>
             </div>
             <p class="section-lead">
               Explora nuestras cuatro líneas artesanales elaboradas bajo pedido en Caracas, con vista 3D interactiva y opciones al detal o al mayor.
@@ -189,10 +188,10 @@
       <section class="builder-section" id="taller">
         <div class="container">
           <div class="section-header centered">
-            <span class="section-kicker">Taller Interactivo Three.js</span>
+            <span class="section-kicker">Taller Interactivo</span>
             <h2>Explora y arma tu antojo en 3D</h2>
             <p>
-              Cambia libremente entre nuestras Galletas NY, Alfajores de Maicena, Marquesas y Cucharables en vaso, separa sus capas y agrégalos directo a tu pedido.
+              Cambia libremente entre nuestras Galletas NY, Alfajores de Maicena, Pound Cakes y Cucharables en vaso, separa sus capas y agrégalos directo a tu pedido.
             </p>
           </div>
 
@@ -209,11 +208,11 @@
 
                 <div class="builder-stage-top">
                   <div>
-                    <span class="builder-live-tag" id="builder-mode-badge">Horneado Artesanal</span>
-                    <h3 class="builder-live-name" id="builder-live-name">Galleta NY Chispas B y N</h3>
+                    <span class="builder-live-tag" id="builder-mode-badge">Alfajores de Maicena</span>
+                    <h3 class="builder-live-name" id="builder-live-name">Alfajor Tradicional (4 cm)</h3>
                   </div>
                   <div class="builder-gram-chip">
-                    <strong id="builder-total-grams">145 g</strong>
+                    <strong id="builder-total-grams">4 cm • 35 g aprox.</strong>
                     <span>Fórmula al gramo</span>
                   </div>
                 </div>
@@ -246,7 +245,7 @@
               <!-- Pane: Active Product Variants Grid -->
               <div class="builder-tab-pane is-active" id="pane-presets">
                 <div class="preset-grid" id="preset-grid">
-                  <!-- Rendered dynamically for Galletas, Alfajores, Marquesas, or Cucharables -->
+                  <!-- Rendered dynamically for Galletas, Alfajores, Pound Cakes, or Cucharables -->
                 </div>
               </div>
 
@@ -255,7 +254,7 @@
                 <div class="custom-group">
                   <div class="custom-group-head">
                     <label>1. Empaque PET</label>
-                    <span id="selected-cup-label">10 oz Tapa Diamante</span>
+                    <span id="selected-cup-label">Vaso PET 10 oz (250 g)</span>
                   </div>
                   <div class="option-pills" id="cup-options"></div>
                 </div>
@@ -314,7 +313,7 @@
               <div class="gram-scale-hud">
                 <div class="scale-label">Balanza de Precisión</div>
                 <div class="scale-value">
-                  <span id="precision-gram-counter">145</span>
+                  <span id="precision-gram-counter">35</span>
                   <small>g exactos</small>
                 </div>
                 <div class="scale-bar-track">
@@ -337,7 +336,7 @@
               <span class="section-kicker">Precisión Artesanal</span>
               <h2>El cariño también se demuestra en la técnica exacta.</h2>
               <p>
-                Sea una galleta estilo New York, un alfajor de maicena, una marquesa o un cucharable: cada receta se pesa al gramo para que cada mordida tenga el mismo equilibrio.
+                Sea una galleta estilo New York, un alfajor de maicena, un pound cake o un cucharable: cada receta se pesa al gramo para que cada mordida tenga el mismo equilibrio.
               </p>
             </div>
 
@@ -359,7 +358,7 @@
               </div>
               <h3>Rellenos generosos y cremas sedosas</h3>
               <p>
-                Dulce de leche cremoso en nuestros alfajores, centros tiernos en galletas, cremas untuosas de marquesas y doble capa artesanal en cucharables.
+                Dulce de leche cremoso en nuestros alfajores, centros tiernos en galletas, toppings artesanales en pound cakes y doble capa en cucharables.
               </p>
             </article>
 
@@ -381,7 +380,7 @@
               </div>
               <h3>Empaques limpios, prácticos y estéticos</h3>
               <p>
-                Bandejas craft atadas con hilo de yute, sets para aliados comerciales y vasos PET cristalinos de 9 oz, 10 oz tapa diamante y 12 oz domo.
+                Bandejas craft atadas con hilo de yute, sets para aliados comerciales y vasos PET cristalinos de 10 oz (250 g) con tapa segura.
               </p>
             </article>
           </div>
@@ -418,11 +417,14 @@
           <div class="story-hero-grid">
             <div class="story-emblem-card">
               <div class="story-board-photo">
-                <img src="/images/ig-lema-madera.jpg" alt="Horneamos tus antojos, celebramos tus momentos — Giby's Cakes" />
+                <img
+                  src="/images/lema-sello.jpeg"
+                  alt="Horneamos tus antojos, celebramos tus momentos — Giby's Cakes"
+                  style="object-position: center 55%;"
+                />
               </div>
               <div class="emblem-caption">
                 <span class="section-kicker">Nuestro Lema &amp; Sello</span>
-                <p class="story-motto">“Horneamos tus antojos, celebramos tus momentos.”</p>
                 <p>
                   La ardilla repostera con gorro de chef y batidor de globo simboliza la dedicación, el ingenio y el cariño con el que preparamos cada bocado.
                 </p>
@@ -431,25 +433,25 @@
 
             <div class="story-narrative">
               <span class="section-kicker">Nuestra Historia • Caracas, Septiembre 2021</span>
-              <h2>Devolverle a la repostería su esencia más honesta, cuidada y memorable.</h2>
+              <h2>Repostería honesta, hecha al gramo.</h2>
               <p>
-                Giby’s Cakes nació en septiembre de 2021 en Caracas, fundada por <strong>Gibelli Urbina</strong>. Esta casa pastelera surge de la pasión por el oficio artesanal y el rigor técnico: aquí cada receta se formula y se pesa al gramo, utilizando <strong>productos frescos y de calidad</strong> para garantizar un sabor profundo, una textura impecable y una calidad constante en cada pedido.
+                Giby’s Cakes nació en Caracas de la mano de <strong>Gibelli Urbina (Giby)</strong> con una idea clara: unir el rigor técnico con el sabor de casa. Cada receta se pesa y se formula con precisión para que el resultado sea constante en cada pedido.
               </p>
               <p>
-                Más que postres, creamos pequeños momentos de disfrute que combinan la calidez casera con una presentación limpia de pastelería boutique.
+                Más que postres, armamos detalles que se sienten frescos, cuidados y memorables desde el primer bocado.
               </p>
 
               <div class="mission-vision-grid">
                 <div class="mv-card">
                   <h4>Misión</h4>
                   <p>
-                    Elaborar postres y productos de repostería artesanal en Caracas con estándares precisos de formulación, ingredientes genuinos y una presentación impecable, brindando una experiencia dulce, cercana y confiable tanto para clientes finales como para aliados comerciales.
+                    Hornear postres artesanales con medidas exactas, ingredientes reales y acabados limpios para clientes finales y aliados comerciales.
                   </p>
                 </div>
                 <div class="mv-card">
                   <h4>Visión</h4>
                   <p>
-                    Consolidarnos como una marca de repostería artesanal de referencia en Caracas, reconocida por la excelencia constante de nuestras recetas, nuestra identidad visual cercana y la capacidad de crecer junto a comercios y clientes que valoran lo hecho con autenticidad y detalle.
+                    Ser una pastelería boutique de referencia en Caracas por la constancia de su sabor, su identidad cercana y la confianza de quienes repiten.
                   </p>
                 </div>
               </div>
@@ -476,7 +478,7 @@
                 <h2>¿Cómo y cuándo pedir en Giby's Cakes?</h2>
               </div>
               <p class="section-lead">
-                Trabajamos con frescura diaria en cucharables y tiempos de antelación exactos para garantizar horneado recién hecho en galletas, alfajores, ponqués y tortas.
+                Trabajamos con frescura diaria en cucharables y alfajores, y tiempos de antelación exactos para garantizar horneado recién hecho en galletas, pound cakes y postres familiares.
               </p>
             </div>
             <div class="order-guide-grid" id="order-guide-grid"></div>
@@ -489,11 +491,11 @@
               <span class="section-kicker kicker-light">Alianzas Comerciales (B2B)</span>
               <h2>¿Tienes una cafetería, bodegón o comercio en Caracas?</h2>
               <p>
-                Impulsamos alianzas al mayor con calidad estandarizada lote tras lote. Contamos con empaques funcionales listos para exhibición (bandejas craft con hilo de yute, vasos PET de 9 oz, 10 oz tapa diamante y 12 oz domo), sets de alfajores de maicena, galletas y capas horneadas listas para ensamble boutique.
+                Impulsamos alianzas al mayor con calidad estandarizada lote tras lote. Contamos con empaques funcionales listos para exhibición (bandejas craft con hilo de yute y vasos PET de 10 oz), sets de alfajores de maicena, galletas, pound cakes y cucharables.
               </p>
               <ul class="b2b-highlights">
                 <li>Calidad constante garantizada por formulación pesada al gramo</li>
-                <li>Sets de alfajores de maicena, galletas NY, marquesas y cucharables</li>
+                <li>Sets de alfajores de maicena, galletas NY, pound cakes y cucharables</li>
                 <li>Atención directa, cercana y entregas programadas</li>
               </ul>
               <div class="b2b-actions">
@@ -512,13 +514,13 @@
             </div>
             <div class="b2b-visual">
               <img
-                src="/images/caja-alfajores-variados-mini.jpeg"
-                alt="Caja de alfajores variados mini en bandeja craft con hilo de yute — Giby's Cakes"
-                style="object-position: center 58%;"
+                src="/images/alfajores-tradicionales.jpeg"
+                alt="Bandeja de 15 alfajores de maicena tradicionales rellenos de dulce de leche — Giby's Cakes"
+                style="object-position: center 62%;"
               />
               <div class="b2b-visual-badge">
-                <strong>Bandejas Craft &amp; Hilo de Yute</strong>
-                <span>Galletas, alfajores y postres listos para vitrina</span>
+                <strong>Sets de Alfajores, Galletas &amp; Cucharables</strong>
+                <span>Presentaciones listas para vitrina y aliados B2B</span>
               </div>
             </div>
           </div>
@@ -595,7 +597,7 @@
       </div>
 
       <div class="container footer-bottom">
-        <span>© <span id="year"></span> Giby's Cakes • Fundada en septiembre de 2021 por Gibelli Urbina</span>
+        <span>© <span id="year"></span> Giby's Cakes • Fundada en septiembre de 2021 por Gibelli Urbina (Giby)</span>
         <span>Desarrollado por <strong>ProDev System</strong></span>
       </div>
     </footer>
@@ -653,10 +655,10 @@
       <div class="modal-3d-header">
         <div>
           <span class="section-kicker" id="modal-3d-tag">Vista Interactiva 3D</span>
-          <h3 id="modal-3d-title">Galleta NY Chispas B y N</h3>
+          <h3 id="modal-3d-title">Alfajor Tradicional (4 cm)</h3>
         </div>
         <div class="modal-3d-head-right">
-          <span class="stage-weight-tag" id="modal-3d-weight">145 g</span>
+          <span class="stage-weight-tag" id="modal-3d-weight">4 cm • 35 g aprox.</span>
           <button type="button" class="drawer-close" id="close-modal-3d" aria-label="Cerrar vista 3D">✕</button>
         </div>
       </div>
