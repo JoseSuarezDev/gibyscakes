@@ -95,12 +95,13 @@ function getActiveProductMeta() {
 
   if (appState.productType === 'pound-cake') {
     const p = POUND_CAKE_PRESETS.find((m) => m.id === appState.poundCakeId) || POUND_CAKE_PRESETS[0];
-    const moldLabel = appState.poundCakeMold === 'rectangular' ? 'Molde Rectangular 23 cm' : 'Molde Redondo 23 cm';
+    const moldShort = appState.poundCakeMold === 'rectangular' ? 'Molde Rectangular' : 'Molde Redondo';
+    const moldLabel = `${moldShort} 23 cm`;
     const toppingLabel = POUND_CAKE_TOPPING_LABELS[appState.poundCakeTopping] || 'Dulce de Leche';
     return {
-      lineLabel: 'Pound Cakes • 23 cm',
+      lineLabel: 'Pound Cakes',
       title: p.name,
-      tag: `${moldLabel} • ${toppingLabel}`,
+      tag: `${moldShort} • ${toppingLabel}`,
       grams: p.grams,
       weightLabel: '23 cm',
       description: p.description,
@@ -122,7 +123,7 @@ function getActiveProductMeta() {
   return {
     lineLabel: appState.cucharableMode === 'preset' ? 'Cucharable Oficial' : 'Cucharable Personalizado',
     title,
-    tag: preset ? `${preset.tag} • ${cupCfg.shortLabel}` : cupCfg.shortLabel,
+    tag: preset ? preset.tag : cupCfg.shortLabel,
     grams,
     description: preset
       ? preset.description
@@ -554,8 +555,11 @@ function switchCatalogCategory(catId, shouldScrollIntoView = false) {
 }
 
 function renderCatalog() {
+  const orderedCatalog = [...CATALOG_CATEGORIES].sort((a, b) =>
+    a.name.localeCompare(b.name, 'es')
+  );
   const tabsEl = document.getElementById('catalog-tabs');
-  tabsEl.innerHTML = CATALOG_CATEGORIES.map(
+  tabsEl.innerHTML = orderedCatalog.map(
     (cat) => `
       <button
         type="button"
@@ -578,10 +582,10 @@ function renderCatalog() {
 
   const activeIdx = Math.max(
     0,
-    CATALOG_CATEGORIES.findIndex((c) => c.id === appState.activeCatalogId)
+    orderedCatalog.findIndex((c) => c.id === appState.activeCatalogId)
   );
-  const activeCat = CATALOG_CATEGORIES[activeIdx];
-  const otherCats = CATALOG_CATEGORIES.filter((c) => c.id !== activeCat.id);
+  const activeCat = orderedCatalog[activeIdx];
+  const otherCats = orderedCatalog.filter((c) => c.id !== activeCat.id);
   const showcaseEl = document.getElementById('catalog-showcase');
 
   showcaseEl.innerHTML = `

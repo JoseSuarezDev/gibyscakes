@@ -45,6 +45,10 @@ html {
   font-size: 16px;
 }
 
+section[id] {
+  scroll-margin-top: calc(var(--header-h) + 0.5rem);
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -1123,9 +1127,10 @@ h3 {
 
 .preset-card-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.35rem 0.55rem;
 }
 
 .preset-card strong {
@@ -1135,12 +1140,17 @@ h3 {
 }
 
 .preset-tag {
-  font-size: 0.68rem;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 0.18rem 0.55rem;
+  line-height: 1.2;
+  padding: 0.25rem 0.68rem;
   border-radius: var(--radius-pill);
-  background: var(--almendra);
-  color: var(--caramelo);
+  background: rgba(155, 106, 67, 0.14);
+  color: var(--chocolate);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .preset-tag[data-accent='pistacho'] {
@@ -1602,15 +1612,17 @@ h3 {
 
 .product-card-head {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  margin-bottom: 0.45rem;
+  gap: 0.4rem 0.65rem;
+  margin-bottom: 0.5rem;
 }
 
 .product-card h4 {
   margin: 0;
-  font-size: 1.16rem;
+  font-size: 1.14rem;
+  line-height: 1.22;
 }
 
 .product-card p {
@@ -2646,7 +2658,10 @@ h3 {
   position: fixed;
   left: 50%;
   bottom: 1.6rem;
-  transform: translate(-50%, 140%);
+  transform: translate(-50%, calc(100% + 2.5rem));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   padding: 0.78rem 1.35rem;
   border-radius: var(--radius-pill);
   background: var(--chocolate);
@@ -2655,11 +2670,13 @@ h3 {
   font-weight: 600;
   box-shadow: 0 14px 30px rgba(43, 24, 13, 0.25);
   z-index: 110;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0.25s ease;
 }
 
 .toast.is-visible {
   transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
 }
 
 /* ==================== RESPONSIVE ==================== */
@@ -2690,6 +2707,69 @@ h3 {
   .story-hero-grid,
   .b2b-banner {
     grid-template-columns: 1fr;
+  }
+
+  /* On mobile/tablet, place the interactive 3D stage & 4 product options right after the subtitle so visitors see them before clicking the CTA */
+  .hero {
+    min-height: auto;
+    padding-top: calc(var(--header-h) + 1.15rem);
+    padding-bottom: 2.2rem;
+  }
+
+  .hero-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+  }
+
+  .hero-copy {
+    display: contents;
+  }
+
+  .eyebrow-pill {
+    order: 1;
+    align-self: flex-start;
+    margin-bottom: 0;
+  }
+
+  .hero-title {
+    order: 2;
+    font-size: clamp(1.95rem, 6.8vw, 2.75rem);
+    margin-bottom: 0;
+  }
+
+  .hero-subtitle {
+    order: 3;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    margin-bottom: 0.15rem;
+  }
+
+  .hero-stage-wrap {
+    order: 4;
+    gap: 0.7rem;
+  }
+
+  .hero-stage {
+    height: clamp(285px, 40vh, 340px);
+  }
+
+  .hero-cta-row {
+    order: 5;
+    margin-bottom: 0.2rem;
+  }
+
+  .hero-cta-row .btn {
+    width: 100%;
+  }
+
+  .hero-trust-strip {
+    order: 6;
+  }
+
+  .scroll-cue {
+    margin-top: 1.25rem;
   }
 
   .catalog-feature-media {
@@ -2830,11 +2910,35 @@ h3 {
     font-size: 0.68rem;
   }
 
+  .stage-top-meta {
+    top: 0.72rem;
+    left: 0.78rem;
+    right: 0.78rem;
+    gap: 0.4rem;
+  }
+
+  .stage-pill {
+    padding: 0.3rem 0.72rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .stage-weight-tag {
+    padding: 0.3rem 0.68rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
   .stage-hint {
+    bottom: 0.65rem;
+    padding: 0.28rem 0.78rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
     max-width: calc(100% - 1.5rem);
-    white-space: normal;
-    text-align: center;
-    line-height: 1.25;
   }
 
   .layer-callout {
@@ -2899,15 +3003,42 @@ h3 {
     padding: 1.25rem;
   }
 
+  .hero-quick-flavors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .quick-flavor-chip {
+    justify-content: center;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
   .hero-trust-strip {
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    padding: 0.85rem 0.9rem;
     width: 100%;
+    text-align: center;
+  }
+
+  .trust-item strong {
+    font-size: 0.92rem;
+  }
+
+  .trust-item span {
+    font-size: 0.7rem;
+    line-height: 1.28;
   }
 
   .trust-divider {
-    width: 100%;
-    height: 1px;
+    display: none;
+  }
+
+  .catalog-section {
+    padding-block: 3.2rem 4.2rem;
   }
 
   .preset-grid,

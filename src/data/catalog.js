@@ -190,7 +190,7 @@ export const CUP_STYLES = {
   "10oz": {
     id: "10oz",
     label: "Vaso PET 10 oz (250 g)",
-    shortLabel: "Envase 10 oz • 250 g",
+    shortLabel: "Envase 10 oz",
     desc: "Presentación única de 10 oz (250 g) con tapa segura para llevar.",
     lidType: "diamond",
     heightScale: 0.98,
@@ -532,7 +532,7 @@ export const GALLETA_PRESETS = [
   {
     id: "ny-clasica",
     name: "Galleta NY Chispas B y N",
-    tag: "Clásica • 145 g",
+    tag: "Clásica NYC",
     accent: "caramelo",
     description: "Gruesa, dorada y horneada al gramo (145 g cada una), con trozos de chocolate amargo y chispas de chocolate blanco.",
     style: "ny-byn",
@@ -547,7 +547,7 @@ export const GALLETA_PRESETS = [
   {
     id: "ny-chocoavellana",
     name: "Galleta NY Choco Avellana",
-    tag: "Clásica • 145 g",
+    tag: "Clásica NYC",
     accent: "caramelo",
     description: "Masa dorada estilo NYC (145 g cada una) con avellanas tostadas, chispas de cacao y corazón fundido de chocoavellana.",
     style: "ny-chocoavellana",
@@ -561,7 +561,7 @@ export const GALLETA_PRESETS = [
   {
     id: "ny-oreo",
     name: "Galleta NY Oreo",
-    tag: "Clásica • 145 g",
+    tag: "Clásica NYC",
     accent: "chocolate",
     description: "Masa cargada con trozos de chocolate oscuro y gajos de galleta Oreo horneados en la corona (145 g cada una).",
     style: "ny-oreo",
@@ -575,7 +575,7 @@ export const GALLETA_PRESETS = [
   {
     id: "ny-cacao",
     name: "Galleta NY Doble Chocolate",
-    tag: "Premium • 145 g",
+    tag: "Premium NYC",
     accent: "chocolate",
     description: "Masa intensa de cacao oscuro (145 g cada una) con corazón fundido de chocolate, chunks amargos y escamas de sal marina.",
     style: "ny-doble-choco",
@@ -589,7 +589,7 @@ export const GALLETA_PRESETS = [
   {
     id: "ny-red-velvet",
     name: "Galleta NY Red Velvet",
-    tag: "Premium • 145 g",
+    tag: "Premium NYC",
     accent: "chocolate",
     description: "Masa aterciopelada Red Velvet (145 g cada una) espolvoreada con azúcar pulverizada, chocolate blanco y centro cremoso.",
     style: "ny-red-velvet",
@@ -603,7 +603,7 @@ export const GALLETA_PRESETS = [
   {
     id: "ny-lemon-pie",
     name: "Galleta NY Lemon Pie",
-    tag: "Premium • 145 g",
+    tag: "Premium NYC",
     accent: "limon",
     description: "Masa suave con chocolate blanco y azúcar pulverizada (145 g cada una), rellena con centro fundido de lemon curd artesanal.",
     style: "ny-lemon-pie",
@@ -617,7 +617,7 @@ export const GALLETA_PRESETS = [
   {
     id: "cookie-bites",
     name: "Box Mini Chips",
-    tag: "15 o 30 uds + Dips",
+    tag: "Con Salsa Dip",
     accent: "caramelo",
     description: "Galletas Mini Chips en Bowl Personal (15 unidades + 1 dip o salsa) o Bowl de 30 unidades + 2 dips o salsas.",
     style: "bites",
@@ -634,7 +634,7 @@ export const GALLETA_PRESETS = [
 export const ALFAJOR_PRESETS = [
   {
     id: "alfajor-clasico",
-    name: "Alfajor Tradicional (4 cm)",
+    name: "Alfajor Tradicional",
     tag: "Set 4, 7 o 15 uds",
     accent: "caramelo",
     description: "Tamaño estándar (~4 cm de diámetro, 35 g aprox. c/u). Tapas delicadas de maicena rellenas de dulce de leche y coco rallado.",
@@ -649,8 +649,8 @@ export const ALFAJOR_PRESETS = [
   },
   {
     id: "alfajor-vaso",
-    name: "Set 7 uds en Vaso Domo (4 cm)",
-    tag: "Set 7 uds • 4 cm",
+    name: "Set 7 uds en Vaso Domo",
+    tag: "Vaso Domo PET",
     accent: "limon",
     description: "Vaso PET Domo con sello Giby's Cakes con 7 alfajores tradicionales (~4 cm, 35 g aprox. c/u) rellenos de dulce de leche y coco rallado.",
     style: "cup-stack",
@@ -664,8 +664,8 @@ export const ALFAJOR_PRESETS = [
   },
   {
     id: "alfajor-mini",
-    name: "Mini Alfajor Tradicional (2 cm)",
-    tag: "Mini 2 cm • 10 o 15 uds",
+    name: "Mini Alfajor Tradicional",
+    tag: "Set 10 o 15 uds",
     accent: "pistacho",
     description: "Tamaño mini (~2 cm de diámetro). Delicados bocados de maicena rellenos de dulce de leche con coco rallado, en Set de 10 o 15 uds.",
     style: "classic",
@@ -829,9 +829,9 @@ export const CATALOG_CATEGORIES = [
       },
       {
         id: "alfajores",
-        name: "Alfajores Tradicionales (Estándar 4 cm)",
+        name: "Alfajores Tradicionales (Estándar 4\u00A0cm)",
         description: "Tamaño estándar (~4 cm de diámetro, 35 g aprox. c/u), todos rellenos de dulce de leche y borde de coco rallado. Disponibles en Set de 4, 7 y 15 uds.",
-        badge: "4 cm • Dulce de leche",
+        badge: "Dulce de leche",
         accent: "limon",
         image: "/images/alfajores-set-4.jpeg",
         imagePosition: "center 56%",
@@ -846,9 +846,9 @@ export const CATALOG_CATEGORIES = [
       },
       {
         id: "mini-alfajores-tradicionales",
-        name: "Mini Alfajores Tradicionales (2 cm)",
+        name: "Mini Alfajores Tradicionales (2\u00A0cm)",
         description: "Versión mini (~2 cm de diámetro), todos rellenos de dulce de leche con coco rallado. Disponibles en Set de 10 uds y Set de 15 uds.",
-        badge: "Mini 2 cm • 10 o 15 uds",
+        badge: "10 o 15 uds",
         accent: "pistacho",
         image: "/images/alfajores-tradicionales-1.jpeg",
         imagePosition: "center 48%",
@@ -977,7 +977,7 @@ export const CATALOG_CATEGORIES = [
     items: [
       {
         id: "cucharables-familiares",
-        name: "Cucharables Familiares (20 cm)",
+        name: "Cucharables Familiares (20\u00A0cm)",
         description: "Nuestros cucharables familiares de 20 cm con las mismas capas cremosas que ya conoces, ideales para compartir en celebraciones o en casa.",
         badge: "XXL • 8 Sabores",
         accent: "caramelo",
