@@ -2210,6 +2210,10 @@ h3 {
   border: 1px solid var(--lino);
 }
 
+.order-type-switch[hidden] {
+  display: none;
+}
+
 .type-pill {
   padding: 0.55rem 0.7rem;
   border-radius: var(--radius-pill);

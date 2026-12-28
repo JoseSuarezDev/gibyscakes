@@ -1096,37 +1096,103 @@ function bindGlobalInteractions() {
   });
 
   document.getElementById('open-order-drawer').addEventListener('click', () => openDrawer());
-  document.getElementById('b2b-inquiry-btn').addEventListener('click', () => openDrawer('B2B'));
   document.getElementById('close-order-drawer').addEventListener('click', closeDrawer);
   backdrop.addEventListener('click', closeDrawer);
 
-  // ==================== CUSTOM ORDER / CONSULTATION MODAL ====================
+  // ==================== CUSTOM ORDER & B2B LIST MODAL (WHATSAPP) ====================
   const customBackdrop = document.getElementById('custom-order-backdrop');
   const customDialog = document.getElementById('custom-order-dialog');
   const customForm = document.getElementById('custom-order-form');
+  const customKicker = document.getElementById('custom-order-kicker');
+  const customTitle = document.getElementById('custom-order-title');
+  const customIntro = document.getElementById('custom-order-intro');
+  const customTypeSwitch = document.getElementById('custom-order-type-switch');
+  const customNameLabel = document.getElementById('custom-order-name-label');
   const customNameInput = document.getElementById('custom-order-name');
+  const customZoneLabel = document.getElementById('custom-order-zone-label');
   const customZoneInput = document.getElementById('custom-order-zone');
+  const customMsgLabel = document.getElementById('custom-order-message-label');
   const customMsgInput = document.getElementById('custom-order-message');
+  const customSubmitBtn = document.getElementById('custom-order-submit-btn');
   const includeCartWrap = document.getElementById('custom-include-cart-wrap');
   const includeCartCheck = document.getElementById('custom-include-cart');
   const includeCartLabel = document.getElementById('custom-include-cart-label');
   let customOrderType = 'B2C';
+  let customModalMode = 'ORDER'; // 'ORDER' | 'B2B_LIST'
 
-  const openCustomOrderModal = () => {
-    const cartCount = appState.orderItems.reduce((sum, i) => sum + i.qty, 0);
-    if (cartCount > 0) {
-      includeCartWrap.hidden = false;
-      includeCartCheck.checked = true;
-      includeCartLabel.textContent = `Incluir también los ${cartCount} producto${cartCount === 1 ? '' : 's'} de Mi Pedido`;
-    } else {
+  const setCustomTypeUI = (type) => {
+    customOrderType = type;
+    document
+      .querySelectorAll('[data-custom-type]')
+      .forEach((b) => b.classList.toggle('is-active', b.dataset.customType === type));
+  };
+
+  const openCustomOrderModal = (mode = 'ORDER') => {
+    customModalMode = mode;
+    const isB2BList = mode === 'B2B_LIST';
+
+    if (isB2BList) {
+      setCustomTypeUI('B2B');
+      customTypeSwitch.hidden = true;
+      customKicker.textContent = 'Alianzas Comerciales (B2B) • WhatsApp';
+      customTitle.textContent = 'Solicitar lista para aliados B2B';
+      customIntro.textContent =
+        'Indícanos de parte de quién o de qué comercio solicitas el listado y te enviamos nuestras opciones al mayor directo por WhatsApp.';
+      customNameLabel.textContent = 'Nombre del comercio';
+      customNameInput.placeholder = 'Ej: Café Ávila';
+      customNameInput.required = true;
+      customZoneLabel.textContent = 'Zona en Caracas (opcional)';
+      customZoneInput.placeholder = 'Ej: Chacao, Las Mercedes, Altamira';
+      customMsgLabel.textContent = 'Mensaje o productos de interés (opcional)';
+      customMsgInput.required = false;
+      customMsgInput.placeholder =
+        'Ej: Nos interesan sets de alfajores, cucharables 10 oz y galletas NY para nuestra vitrina...';
+      if (!customMsgInput.value.trim()) {
+        customMsgInput.value =
+          'Me gustaría recibir la lista de precios y condiciones para aliados comerciales (B2B).';
+      }
+      customSubmitBtn.textContent = 'Solicitar lista B2B por WhatsApp';
       includeCartWrap.hidden = true;
       includeCartCheck.checked = false;
+    } else {
+      setCustomTypeUI('B2C');
+      customTypeSwitch.hidden = false;
+      customKicker.textContent = 'Asesoría Personalizada • WhatsApp';
+      customTitle.textContent = 'Arma tu mensaje de pedido';
+      customIntro.textContent =
+        'Escríbenos los detalles de tu antojo, celebración o pedido para tu negocio y continuamos la asesoría directo por WhatsApp.';
+      customNameLabel.textContent = 'Tu nombre (opcional)';
+      customNameInput.placeholder = 'Ej: María';
+      customNameInput.required = false;
+      customZoneLabel.textContent = 'Zona / Fecha en Caracas (opcional)';
+      customZoneInput.placeholder = 'Ej: Chacao, este sábado';
+      customMsgLabel.textContent = 'Escribe tu pedido o consulta *';
+      customMsgInput.required = true;
+      customMsgInput.placeholder =
+        'Ej: Hola, quisiera cotizar un Pound Cake Marmolado con Dulce de Leche, un set de 7 alfajores y 2 cucharables...';
+      if (
+        customMsgInput.value.trim() ===
+        'Me gustaría recibir la lista de precios y condiciones para aliados comerciales (B2B).'
+      ) {
+        customMsgInput.value = '';
+      }
+      customSubmitBtn.textContent = 'Enviar por WhatsApp y continuar asesoría';
+
+      const cartCount = appState.orderItems.reduce((sum, i) => sum + i.qty, 0);
+      if (cartCount > 0) {
+        includeCartWrap.hidden = false;
+        includeCartCheck.checked = true;
+        includeCartLabel.textContent = `Incluir también los ${cartCount} producto${cartCount === 1 ? '' : 's'} de Mi Pedido`;
+      } else {
+        includeCartWrap.hidden = true;
+        includeCartCheck.checked = false;
+      }
     }
 
     customBackdrop.hidden = false;
     customDialog.hidden = false;
     document.body.style.overflow = 'hidden';
-    setTimeout(() => customMsgInput?.focus(), 60);
+    setTimeout(() => (isB2BList ? customNameInput : customMsgInput)?.focus(), 60);
   };
 
   const closeCustomOrderModal = () => {
@@ -1140,6 +1206,23 @@ function bindGlobalInteractions() {
     const name = customNameInput.value.trim();
     const zone = customZoneInput.value.trim();
     const message = customMsgInput.value.trim();
+
+    if (customModalMode === 'B2B_LIST') {
+      const lines = [
+        name
+          ? `¡Hola Giby's Cakes! Te escribo de parte de *${name}*.`
+          : "¡Hola Giby's Cakes!",
+        'Quisiera solicitar la *lista para aliados comerciales (B2B)* en Caracas.',
+      ];
+      if (message) {
+        lines.push('', `*Detalle:*\n${message}`);
+      }
+      if (zone) {
+        lines.push('', `*Zona:* ${zone}`);
+      }
+      return lines.join('\n');
+    }
+
     const greeting = name
       ? `¡Hola Giby's Cakes! Soy *${name}*.`
       : "¡Hola Giby's Cakes!";
@@ -1164,11 +1247,12 @@ function bindGlobalInteractions() {
     return lines.join('\n');
   };
 
-  document.getElementById('open-order-from-cta').addEventListener('click', openCustomOrderModal);
+  document.getElementById('open-order-from-cta').addEventListener('click', () => openCustomOrderModal('ORDER'));
+  document.getElementById('b2b-inquiry-btn').addEventListener('click', () => openCustomOrderModal('B2B_LIST'));
   document.getElementById('open-order-from-mobile')?.addEventListener('click', () => {
     mobileNav.classList.remove('is-open');
     menuBtn.setAttribute('aria-expanded', 'false');
-    openCustomOrderModal();
+    openCustomOrderModal('ORDER');
   });
   document.getElementById('close-custom-order').addEventListener('click', closeCustomOrderModal);
   customBackdrop.addEventListener('click', closeCustomOrderModal);
@@ -1179,17 +1263,18 @@ function bindGlobalInteractions() {
   });
 
   document.querySelectorAll('[data-custom-type]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      customOrderType = btn.dataset.customType;
-      document
-        .querySelectorAll('[data-custom-type]')
-        .forEach((b) => b.classList.toggle('is-active', b === btn));
-    });
+    btn.addEventListener('click', () => setCustomTypeUI(btn.dataset.customType));
   });
 
   customForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!customMsgInput.value.trim() && !(includeCartCheck.checked && appState.orderItems.length > 0)) {
+    if (customModalMode === 'B2B_LIST') {
+      if (!customNameInput.value.trim()) {
+        customNameInput.focus();
+        showToast('Indícanos el nombre del comercio antes de enviar');
+        return;
+      }
+    } else if (!customMsgInput.value.trim() && !(includeCartCheck.checked && appState.orderItems.length > 0)) {
       customMsgInput.focus();
       showToast('Escribe tu pedido o consulta antes de enviar');
       return;
@@ -1209,10 +1294,12 @@ function bindGlobalInteractions() {
     }
   });
 
-  document.querySelectorAll('.type-pill').forEach((btn) => {
+  document.querySelectorAll('#order-drawer .type-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       appState.orderType = btn.dataset.orderType;
-      document.querySelectorAll('.type-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document
+        .querySelectorAll('#order-drawer .type-pill')
+        .forEach((b) => b.classList.toggle('is-active', b === btn));
     });
   });
 

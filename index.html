@@ -696,13 +696,13 @@
     >
       <div class="custom-modal-header">
         <div>
-          <span class="section-kicker">Asesoría Personalizada • WhatsApp</span>
+          <span class="section-kicker" id="custom-order-kicker">Asesoría Personalizada • WhatsApp</span>
           <h3 id="custom-order-title">Arma tu mensaje de pedido</h3>
         </div>
         <button type="button" class="drawer-close" id="close-custom-order" aria-label="Cerrar ventana">✕</button>
       </div>
 
-      <p class="custom-modal-intro">
+      <p class="custom-modal-intro" id="custom-order-intro">
         Escríbenos los detalles de tu antojo, celebración o pedido para tu negocio y continuamos la asesoría directo por WhatsApp.
       </p>
 
@@ -714,17 +714,17 @@
       <form class="custom-order-form" id="custom-order-form">
         <div class="custom-field-row">
           <div class="custom-field">
-            <label for="custom-order-name">Tu nombre (opcional)</label>
+            <label for="custom-order-name" id="custom-order-name-label">Tu nombre (opcional)</label>
             <input type="text" id="custom-order-name" placeholder="Ej: María" autocomplete="name" />
           </div>
           <div class="custom-field">
-            <label for="custom-order-zone">Zona / Fecha en Caracas (opcional)</label>
+            <label for="custom-order-zone" id="custom-order-zone-label">Zona / Fecha en Caracas (opcional)</label>
             <input type="text" id="custom-order-zone" placeholder="Ej: Chacao, este sábado" />
           </div>
         </div>
 
         <div class="custom-field">
-          <label for="custom-order-message">Escribe tu pedido o consulta *</label>
+          <label for="custom-order-message" id="custom-order-message-label">Escribe tu pedido o consulta *</label>
           <textarea
             id="custom-order-message"
             rows="4"
@@ -739,7 +739,7 @@
         </label>
 
         <div class="custom-modal-footer">
-          <button type="submit" class="btn btn-primary btn-block">
+          <button type="submit" class="btn btn-primary btn-block" id="custom-order-submit-btn">
             Enviar por WhatsApp y continuar asesoría
           </button>
           <button type="button" class="btn btn-outline btn-sm" id="copy-custom-order-btn">
